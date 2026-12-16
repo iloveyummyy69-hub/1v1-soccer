@@ -86,6 +86,7 @@ html,body{height:100%;overflow:hidden}body{padding:0}
       <div class="mtick" id="mtick"><span id="mtickT"></span></div>
       <div class="tutask" id="tutAsk" hidden><b>New here?</b><span>Learn the controls in a 1-minute tutorial.</span><button class="item go2" id="tutYes">Play tutorial</button><button class="lnk" id="tutNo">No thanks</button></div>
       <button class="pchip" id="pchip"></button>
+      <button class="acbtn" id="acBtn" hidden></button>
     </div>
 
     <style>
@@ -221,6 +222,12 @@ html,body{height:100%;overflow:hidden}body{padding:0}
         </div>
       </div>
       <div class="foot"><button class="item" id="onBack">Back</button><button class="item go2" id="onHost">Host a match</button></div>
+    </div>
+
+    <div class="panel" id="sAcct" hidden>
+      <div class="lkhead"><h2>Players</h2><div class="lktabs" id="acTab"><button data-v="0" aria-pressed="true"><span>Account</span></button><button data-v="1" aria-pressed="false"><span>Leaderboard</span></button><button data-v="2" aria-pressed="false"><span>Find player</span></button></div></div>
+      <div class="lockbody acbody" id="acBody"></div>
+      <div class="foot"><button class="item" data-go="sMain">Back</button><span class="crsum" id="acSum"></span></div>
     </div>
 
     <div class="panel" id="sLock" hidden>
@@ -1077,6 +1084,33 @@ kbd{display:inline-block;min-width:28px;padding:1px 7px;border-radius:6px;backgr
 #ov .onsign{align-self:flex-start;display:inline-block;margin-top:calc(.6*var(--u));padding:calc(.6*var(--u)) calc(1.8*var(--u));border-radius:99px;background:#fff;color:#0e1a2b;font:900 calc(1.8*var(--u)) Nunito,Arial,sans-serif;text-decoration:none}
 #ov .onsign[hidden]{display:none}
 #ov #sOn .otop .res{max-width:58%}
+
+#ov .acbtn{position:absolute;left:calc(2*var(--u));top:calc(9.6*var(--u));display:flex;align-items:center;gap:calc(.8*var(--u));padding:calc(.55*var(--u)) calc(1.3*var(--u));border-radius:calc(1.2*var(--u));background:linear-gradient(160deg,rgba(18,34,64,.9),rgba(8,16,32,.9));border:1px solid rgba(255,255,255,.16);color:#fff;cursor:pointer;text-align:left}
+#ov .acbtn[hidden]{display:none}#ov .acbtn b{display:block;font:700 calc(1.7*var(--u)) Play,Arial,sans-serif}#ov .acbtn small{display:block;font:800 calc(1.2*var(--u)) Nunito,Arial,sans-serif;color:#9fb9d6}
+#ov .acdot{width:calc(1.2*var(--u));height:calc(1.2*var(--u));border-radius:50%;background:#5be38a;box-shadow:0 0 calc(.8*var(--u)) #5be38a;flex:none}#ov .acdot.off{background:#9fb9d6;box-shadow:none}#ov .acdot.bad{background:#ff8a8a;box-shadow:none}
+#ov #sAcct{width:min(calc(110*var(--u)),calc(100cqw - 20*var(--u)))!important;height:min(calc(70*var(--u)),95cqh)!important}
+#ov .acwrap{display:grid;place-items:center;min-height:100%}
+#ov .acbox{width:min(100%,calc(52*var(--u)));background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:calc(1.6*var(--u));padding:calc(2.2*var(--u))}
+#ov .acbox h3{margin:calc(.8*var(--u)) 0 calc(.4*var(--u));font:700 calc(2.8*var(--u)) Play,Arial,sans-serif;color:#fff}#ov .acbox .acname{color:#ffe27a}
+#ov .acbox p{margin:0 0 calc(1*var(--u));font:700 calc(1.5*var(--u)) Nunito,Arial,sans-serif;color:#9fb9d6}
+#ov .acbox form{display:flex;flex-direction:column;gap:calc(1*var(--u))}#ov .acbox label{display:flex;flex-direction:column;gap:calc(.3*var(--u));font:800 calc(1.4*var(--u)) Nunito,Arial,sans-serif;color:#cfe0f2}
+#ov .acbox input,#ov .acfind input{font:700 calc(2*var(--u)) Nunito,Arial,sans-serif;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);border-radius:calc(.8*var(--u));padding:calc(.7*var(--u)) calc(1*var(--u))}
+#ov .acbox input:focus,#ov .acfind input:focus{outline:none;border-color:#ffd23f}
+#ov .acbox .item,#ov .acfind .item{margin:0!important;font-size:calc(2.2*var(--u))!important;padding:calc(.6*var(--u)) calc(2*var(--u))!important}
+#ov .acrow{display:flex;gap:calc(.8*var(--u));flex-wrap:wrap;margin-top:calc(1*var(--u))}#ov .acrow .item{font-size:calc(1.9*var(--u))!important;width:auto!important;flex:1 1 auto}
+#ov .acstat{font:800 calc(1.5*var(--u)) Nunito,Arial,sans-serif!important;color:#62d0ff!important;margin:calc(.6*var(--u)) 0 0!important;min-height:1.2em}#ov .acstat.bad{color:#ff8a8a!important}
+#ov .acnote{font-size:calc(1.25*var(--u))!important;color:#7f9ab8!important}
+#ov .aclb{display:flex;flex-direction:column;gap:calc(.4*var(--u))}
+#ov .acrowp{display:grid;grid-template-columns:calc(3.5*var(--u)) calc(3.2*var(--u)) 1fr calc(7*var(--u)) calc(7*var(--u)) calc(7*var(--u));align-items:center;gap:calc(.8*var(--u));padding:calc(.6*var(--u)) calc(1*var(--u));border-radius:calc(.9*var(--u));border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;text-align:left;font:800 calc(1.6*var(--u)) Nunito,Arial,sans-serif}
+#ov .acrowp:hover{border-color:#ffd23f}#ov .acrowp.me{background:rgba(255,210,63,.14);border-color:rgba(255,210,63,.5)}
+#ov .acrowp em{font-style:normal;font:700 calc(1.8*var(--u)) Play,Arial,sans-serif;color:#ffe27a;text-align:center}#ov .acrowp canvas{width:calc(3*var(--u));height:calc(1.9*var(--u))}#ov .acrowp b{font:700 calc(1.8*var(--u)) Play,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ov .acrowp span{color:#cfe0f2;text-align:right}
+#ov .acfind form{display:flex;gap:calc(1*var(--u));margin-bottom:calc(1*var(--u))}#ov .acfind input{flex:1}
+#ov .acres{display:flex;flex-wrap:wrap;gap:calc(.5*var(--u));margin-bottom:calc(1*var(--u))}#ov .acres button{border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;border-radius:99px;padding:calc(.4*var(--u)) calc(1.2*var(--u));font:800 calc(1.5*var(--u)) Nunito,Arial,sans-serif;cursor:pointer}#ov .acres small{color:#9fb9d6}
+#ov .acprof{display:grid;grid-template-columns:calc(26*var(--u)) 1fr;gap:calc(1.6*var(--u));align-items:start}
+#ov .acpc{display:flex;flex-direction:column;align-items:center;gap:calc(.4*var(--u));padding:calc(1.2*var(--u));border-radius:calc(1.6*var(--u));background:radial-gradient(circle at 50% 30%,#1d4f8a,#0b1628 75%);border:calc(.25*var(--u)) solid #3b9cff}
+#ov .acpv{width:calc(14*var(--u));height:calc(14*var(--u))}#ov .acu{font:700 calc(2.6*var(--u)) Play,Arial,sans-serif;color:#fff}#ov .aclv{font:900 calc(1.4*var(--u)) Nunito,Arial,sans-serif;color:#2a1600;background:#ffd23f;border-radius:99px;padding:calc(.15*var(--u)) calc(1*var(--u))}
+#ov .acfav{display:flex;align-items:center;gap:calc(.5*var(--u));font:800 calc(1.4*var(--u)) Nunito,Arial,sans-serif;color:#cfe0f2}#ov .acfav canvas{width:calc(3*var(--u));height:calc(1.9*var(--u))}
+#ov .acst{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 /* smooth entrance for every panel */
 #ov .panel:not([hidden]):not(#sMain){animation:pin .38s cubic-bezier(.2,.9,.25,1.15)}
 @keyframes pin{from{opacity:0;transform:translate(-50%,-47%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -1967,7 +2001,7 @@ function walkFx(){
   drawFlag(c,C[teams[0]],bx+18,by+18,66,42);drawFlag(c,C[teams[1]],bx+bw-84,by+18,66,42);
   c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.font='bold 28px Play,"Trebuchet MS",Arial,sans-serif';
   c.fillText(C[teams[0]].n.toUpperCase()+'  v  '+C[teams[1]].n.toUpperCase(),W/2,by+34,bw-200);
-  c.font='800 14px Nunito,Arial,sans-serif';c.fillStyle='#a8c3e0';c.fillText(inf.lab.toUpperCase()+' · '+inf.venue.toUpperCase(),W/2,by+64,bw-200);
+  const oc=NET?netCards():null;c.font='800 14px Nunito,Arial,sans-serif';c.fillStyle='#a8c3e0';c.fillText(oc?oc[0]+'   v   '+oc[1]:inf.lab.toUpperCase()+' · '+inf.venue.toUpperCase(),W/2,by+64,bw-200);
   c.restore();
   let sub=WK<T1?'The teams walk out':WK<T2?(inf.anthem?'Anthems':'The crowd is ready'):(C[teams[kickT]].n+' win the toss and will kick off');
   if(inf.rival&&WK<T1)sub='Rival showdown: '+inf.rival+' is in the line-up';
@@ -2370,7 +2404,7 @@ function frame(t){requestAnimationFrame(frame);if((++ambN&15)===0)ambTick();acc+
 requestAnimationFrame(frame);
 
 /* ---------- menus ---------- */
-const ov=document.getElementById('ov'),SOLID=['sSet','sClub','sPen','sPenOver','sLock','sDay','sTrain','sOn','sGM','sMain','sTeam','sSetup','sHelp','sPlayer','sWC','sHub','sCab','sCrNew','sCar'];
+const ov=document.getElementById('ov'),SOLID=['sAcct','sSet','sClub','sPen','sPenOver','sLock','sDay','sTrain','sOn','sGM','sMain','sTeam','sSetup','sHelp','sPlayer','sWC','sHub','sCab','sCrNew','sCar'];
 function show(id){
   setTimeout(()=>{try{fsSync();}catch(e){}},0);setTimeout(()=>{try{toastReflow(!!id);}catch(e){}},0);
   if(id==='sMain')setTimeout(pchipSync,0);
@@ -2948,7 +2982,7 @@ function sbRoom(cli,name,me){
 async function sbLobby(){
   const C0=window.SB_CFG;for(let k=0;k<50&&!(window.supabase&&window.supabase.createClient);k++)await new Promise(r=>setTimeout(r,100));
   if(!window.supabase||!window.supabase.createClient)return null;
-  const cli=window.supabase.createClient(C0.url,C0.key,{realtime:{params:{eventsPerSecond:60}}}),me='p'+Math.random().toString(36).slice(2,10);
+  const cli=await sbClient(),me='p'+Math.random().toString(36).slice(2,10);
   const lobby=sbRoom(cli,'v1s-lobby',me),rooms={};
   lobby.join=async n=>{if(rooms[n]&&!rooms[n].gone)return rooms[n];const r=sbRoom(cli,'v1s-'+n,me);const lv=r.leave;r.leave=()=>{r.gone=1;delete rooms[n];return lv();};rooms[n]=r;
     if(!(await r.ready)){r.leave();throw {code:'upstream_error'};}return r;};
@@ -2992,7 +3026,7 @@ async function netHost(){
   if(!ROOMNS){onStat(roomNS.done?NOROOM:'Still connecting to online…');return;}const code=rcode();onStat('Opening a match…');
   let r;try{r=await ROOMNS.join('m-'+code.toLowerCase());}catch(e){onStat(roomErr(e&&e.code));return;}
   NET={role:'host',r,code,mid:0,gp:null,inp:{},over:0,msg:''};
-  r.presence({role:'host',ti:onTeam,pk:onPick,len:onLen});ROOMNS.presence({og:{c:code,ti:onTeam,n:roster(onTeam)[onPick].nick,len:onLen}});
+  r.presence({role:'host',ti:onTeam,pk:onPick,len:onLen,card:myCard()});ROOMNS.presence({og:{c:code,ti:onTeam,n:myCard().u,len:onLen}});
   document.getElementById('onCodeShow').textContent=code;document.getElementById('onWait').hidden=false;onStat('Hosting · send your friend the code');
   NET.off=r.onPeers(ch=>netPeersHost(ch));
 }
@@ -3011,7 +3045,7 @@ async function netJoin(code){
   if(!host){r.leave();onStat('No match found with code '+code);return;}
   if(r.peers().some(p=>!p.sameTab&&p.presence&&p.presence.role==='guest')){r.leave();onStat('That match is already full');return;}
   NET={role:'guest',r,code,hp:host.peer,mid:null,sq:0,tk:null,shown:0,lastInp:'',msg:''};
-  r.presence({role:'guest',ti:onTeam,pk:onPick,inp:{},cel:celeChoice()});onStat('Joined! Waiting for kickoff…');
+  r.presence({role:'guest',ti:onTeam,pk:onPick,inp:{},cel:celeChoice(),card:myCard()});onStat('Joined! Waiting for kickoff…');
   NET.off=r.onPeers(ch=>{if(NET&&NET.role==='guest'&&ch.left.some(p=>p.peer===NET.hp))netOppLeft();});
 }
 function netOppLeft(){
@@ -3076,6 +3110,99 @@ document.querySelectorAll('[data-on]').forEach(b=>b.addEventListener('click',()=
 seg('onLen',v=>{onLen=v;});
 document.getElementById('toMenu').addEventListener('click',()=>{if(NET)netLeave();});
 
+
+/* ---------- player cards, accounts (website copy), leaderboard ---------- */
+function myCard(){let u=PROF.name;try{const a=JSON.parse(localStorage.getItem('v1s_acct')||'null');if(a&&a.u)u=a.u;}catch(e){}return {u:String(u).slice(0,16),lv:PROF.lvl|0,w:PROF.stats.w|0,m:PROF.stats.m|0};}
+function cardTxt(cd){if(!cd||typeof cd!=='object')return 'Opponent';const n=(v)=>Number.isFinite(v)?Math.max(0,Math.min(99999,v|0)):0;
+  return String(cd.u||'Player').replace(/[^\w .-]/g,'').slice(0,16)+' · Lv '+n(cd.lv)+' · '+n(cd.w)+' wins';}
+function netCards(){if(!NET||!NET.r)return null;try{const ps=NET.r.peers(),mine=myCard();
+  const other=ps.find(p=>!p.sameTab&&p.presence&&(NET.role==='host'?p.peer===NET.gp:p.peer===NET.hp));const oc=other&&other.presence.card;
+  return NET.role==='host'?[cardTxt(mine),cardTxt(oc)]:[cardTxt(oc),cardTxt(mine)];}catch(e){return null;}}
+const HOSTED=!!window.SB_CFG;let ACCT=null;try{ACCT=JSON.parse(localStorage.getItem('v1s_acct')||'null');if(!ACCT||typeof ACCT.t!=='string')ACCT=null;}catch(e){}
+async function sbClient(){if(sbClient.c)return sbClient.c;for(let k=0;k<50&&!(window.supabase&&window.supabase.createClient);k++)await new Promise(r=>setTimeout(r,100));
+  if(!window.supabase||!window.supabase.createClient)throw new Error('offline');sbClient.c=window.supabase.createClient(window.SB_CFG.url,window.SB_CFG.key,{auth:{persistSession:false},realtime:{params:{eventsPerSecond:60}}});return sbClient.c;}
+async function rpc(fn,args){const cli=await sbClient();const {data,error}=await cli.rpc(fn,args);if(error)throw error;return data;}
+const SKIPK=['v1s_acct','v1s_syncat'];
+function collectSave(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^v1s_[a-z0-9_]+$/.test(k)&&!SKIPK.includes(k))o[k]=localStorage.getItem(k);}}catch(e){}return o;}
+function applySave(sv,at){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('v1s_')&&!SKIPK.includes(k))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));
+  for(const k in sv)if(/^v1s_[a-z0-9_]+$/.test(k)&&!SKIPK.includes(k)&&typeof sv[k]==='string')localStorage.setItem(k,sv[k]);if(at)localStorage.setItem('v1s_syncat',String(at));}catch(e){}location.reload();}
+function cloudProfile(){return {lvl:PROF.lvl,xp:PROF.xp,m:PROF.stats.m,w:PROF.stats.w,g:PROF.stats.g,pw:PROF.stats.pw,ach:ACH.filter(a=>ACHS[a[0]]).length,items:ITEMS.filter(owns).length,
+  fav:PROF.fav!=null?PROF.fav:undefined,look:{hs:eqv('hair')||undefined,hair:eqv('colour')||undefined,acc:eqv('acc')||undefined,boot:eqv('boots')||undefined}};}
+let lastSaved='',saveBusy=false,saveAt=null,saveErr='';
+async function cloudSave(force){if(!HOSTED||!ACCT||saveBusy)return;const sv=collectSave(),js=JSON.stringify(sv);if(!force&&js===lastSaved)return;saveBusy=true;
+  try{const r=await rpc('v1s_save',{p_token:ACCT.t,p_save:sv,p_profile:cloudProfile()});if(r&&r.error==='signed_out'){acctDrop('You were signed out. Sign in again to keep saving.');}
+    else if(r&&r.ok){lastSaved=js;saveAt=Date.now();saveErr='';try{localStorage.setItem('v1s_syncat',String(r.at));}catch(e){}}else saveErr=(r&&r.error)||'Save failed';}
+  catch(e){saveErr='Offline. Will retry.';}saveBusy=false;acBtnSync();if(!document.getElementById('sAcct').hidden&&acTab===0)renderAcct();}
+function acctDrop(msg){ACCT=null;try{localStorage.removeItem('v1s_acct');localStorage.removeItem('v1s_syncat');}catch(e){}saveErr=msg||'';acBtnSync();}
+function acBtnSync(){const b=document.getElementById('acBtn');if(!b)return;b.hidden=!HOSTED;if(!HOSTED)return;
+  b.innerHTML=ACCT?'<i class="acdot'+(saveErr?' bad':'')+'"></i><span><b></b><small>'+(saveErr?'Not saved':saveAt?'Saved':'Cloud save on')+' · Players</small></span>':'<i class="acdot off"></i><span><b>Sign in to save</b><small>Accounts &amp; leaderboard</small></span>';
+  if(ACCT)b.querySelector('b').textContent=ACCT.u;}
+let acTab=0,acSort='w',acView=null,acMode='in',acMsg='';
+async function acctStart(){if(!HOSTED)return;acBtnSync();
+  if(ACCT){try{const r=await rpc('v1s_load',{p_token:ACCT.t});if(r&&r.error==='signed_out'){acctDrop('Signed out. Sign in again.');return;}
+      const local=localStorage.getItem('v1s_syncat');if(r&&r.at&&r.save&&Object.keys(r.save).length&&(!local||new Date(r.at)>new Date(local))){applySave(r.save,r.at);return;}
+      lastSaved='';saveAt=Date.now();acBtnSync();}catch(e){saveErr='Offline. Will retry.';acBtnSync();}}
+  setInterval(()=>cloudSave(),45000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudSave();});
+}
+function lookSt(p){const fav=Number.isInteger(p.fav)&&p.fav>=0&&p.fav<NC?p.fav:0,st=Object.assign({},roster(fav)[0]),lk=p.look||{};
+  if(typeof lk.hs==='string')st.hs=lk.hs;if(typeof lk.hair==='string'&&/^#[0-9a-f]{3,8}$/i.test(lk.hair))st.hair=lk.hair;if(typeof lk.boot==='string'&&/^#[0-9a-f]{3,8}$/i.test(lk.boot))st.boot=lk.boot;
+  st.look={acc:typeof lk.acc==='string'?lk.acc:null};return [fav,st];}
+const num=v=>Number.isFinite(v)?v:0;
+function profCard(u,p,since){const [fav,st]=lookSt(p||{}),m=num(p.m),w=num(p.w);
+  return '<div class="acprof"><div class="acpc"><canvas class="acpv" width="140" height="140" data-pv="1"></canvas><b class="acu"></b><span class="aclv">Level '+num(p.lvl)+'</span>'+(Number.isInteger(p.fav)?'<span class="acfav"><canvas width="30" height="19" data-fl="'+fav+'"></canvas>'+esc(C[fav]?C[fav].n:'')+'</span>':'')+'</div>'+
+    '<div class="lkst acst">'+[['Matches',m],['Wins',w],['Win rate',m?Math.round(w/m*100)+'%':'–'],['Goals',num(p.g)],['Shootouts won',num(p.pw)],['Achievements',num(p.ach)+' / '+ACH.length],['Items',num(p.items)],['Joined',since?new Date(since).toLocaleDateString():'–']].map(q=>'<div><small>'+q[0]+'</small><b>'+q[1]+'</b></div>').join('')+'</div></div>';}
+function fillProf(el,u,p){el.querySelector('.acu').textContent=u;const [fav,st]=lookSt(p||{});preview(el.querySelector('.acpv'),fav,st,1);el.querySelectorAll('canvas[data-fl]').forEach(cv=>drawFlag(cv.getContext('2d'),C[+cv.dataset.fl],0,0,30,19));}
+async function renderAcct(){
+  const b=document.getElementById('acBody');document.getElementById('acSum').textContent='';
+  if(acTab===0){
+    if(ACCT){b.innerHTML='<div class="acwrap"><div class="acbox"><h3>Signed in as <span class="acname"></span></h3><p>Your coins, items, career, achievements and stats save to the cloud automatically. Sign in on any device to carry on.</p>'+
+      '<p class="acstat'+(saveErr?' bad':'')+'">'+(saveErr?esc(saveErr):saveAt?'Last saved '+new Date(saveAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Saving soon…')+'</p>'+
+      '<div class="acrow"><button class="item go2" id="acSave">Save now</button><button class="item" id="acView">View my profile</button><button class="item" id="acOut">Sign out</button></div></div></div>';
+      b.querySelector('.acname').textContent=ACCT.u;
+      document.getElementById('acSave').onclick=()=>cloudSave(true);document.getElementById('acView').onclick=()=>{acTab=2;acView=ACCT.u;tabSync();renderAcct();};
+      document.getElementById('acOut').onclick=async()=>{await cloudSave(true);try{await rpc('v1s_signout',{p_token:ACCT.t});}catch(e){}acctDrop('');renderAcct();};return;}
+    b.innerHTML='<div class="acwrap"><div class="acbox"><div class="lkchips"><button data-am="in" aria-pressed="'+(acMode==='in')+'">Sign in</button><button data-am="up" aria-pressed="'+(acMode==='up')+'">Create account</button></div>'+
+      '<h3>'+(acMode==='in'?'Welcome back':'Make an account')+'</h3><p>'+(acMode==='in'?'Signing in loads that account\'s save on this device.':'Your current progress on this device moves into the new account. No email needed.')+'</p>'+
+      '<form id="acForm"><label>Username<input id="acU" maxlength="16" autocomplete="username" spellcheck="false"></label><label>Password<input id="acP" type="password" maxlength="72" autocomplete="'+(acMode==='in'?'current-password':'new-password')+'"></label>'+
+      '<button class="item go2" type="submit">'+(acMode==='in'?'Sign in':'Create account')+'</button></form><p class="acstat bad" id="acErr"></p>'+(acMode==='up'?'<p class="acnote">Usernames are public on the leaderboard. Don\'t use your real name.</p>':'')+'</div></div>';
+    if(acMsg){document.getElementById('acErr').textContent=acMsg;acMsg='';}
+    b.querySelectorAll('[data-am]').forEach(x=>x.onclick=()=>{acMode=x.dataset.am;renderAcct();});
+    b.querySelectorAll('input').forEach(x=>x.addEventListener('keydown',e=>e.stopPropagation()));
+    document.getElementById('acForm').onsubmit=async e=>{e.preventDefault();const u=document.getElementById('acU').value.trim(),p=document.getElementById('acP').value,er=document.getElementById('acErr'),btn=e.target.querySelector('button');
+      btn.disabled=true;er.textContent=acMode==='in'?'Signing in…':'Creating account…';er.className='acstat';
+      try{if(acMode==='up'){const r=await rpc('v1s_signup',{p_user:u,p_pass:p,p_save:collectSave(),p_profile:cloudProfile()});
+          if(!r||r.error){er.textContent=(r&&r.error)||'Something went wrong';er.className='acstat bad';btn.disabled=false;return;}
+          ACCT={u:r.user,t:r.token};localStorage.setItem('v1s_acct',JSON.stringify(ACCT));lastSaved=JSON.stringify(collectSave());saveAt=Date.now();saveErr='';acBtnSync();renderAcct();}
+        else{const r=await rpc('v1s_signin',{p_user:u,p_pass:p});if(!r||r.error){er.textContent=(r&&r.error)||'Something went wrong';er.className='acstat bad';btn.disabled=false;return;}
+          ACCT={u:r.user,t:r.token};localStorage.setItem('v1s_acct',JSON.stringify(ACCT));
+          if(r.save&&Object.keys(r.save).length){er.textContent='Loading your save…';applySave(r.save,r.at);return;}
+          await cloudSave(true);renderAcct();}}
+      catch(err){er.textContent='Couldn\'t reach the server. Check your internet.';er.className='acstat bad';btn.disabled=false;}};
+    return;}
+  if(acTab===1){b.innerHTML='<div class="lkbar"><div><small>Leaderboard</small><b>Top 50</b></div><div class="lkchips">'+[['w','Wins'],['lvl','Level'],['g','Goals']].map(q=>'<button data-sort="'+q[0]+'" aria-pressed="'+(acSort===q[0])+'">'+q[1]+'</button>').join('')+'</div></div><div class="aclb"><p class="acstat">Loading…</p></div>';
+    b.querySelectorAll('[data-sort]').forEach(x=>x.onclick=()=>{acSort=x.dataset.sort;renderAcct();});
+    let list;try{list=await rpc('v1s_leaderboard',{p_sort:acSort});}catch(e){b.querySelector('.aclb').innerHTML='<p class="acstat bad">Couldn\'t load the leaderboard.</p>';return;}
+    if(acTab!==1)return;const box=b.querySelector('.aclb');if(!Array.isArray(list)||!list.length){box.innerHTML='<p class="acstat">No players yet. Make an account to be the first.</p>';return;}
+    box.innerHTML=list.map((r,i)=>{const p=r.p||{};return '<button class="acrowp'+(ACCT&&r.u===ACCT.u?' me':'')+'" data-u="'+esc(r.u)+'"><em>'+(i+1)+'</em>'+(Number.isInteger(p.fav)&&C[p.fav]?'<canvas width="30" height="19" data-fl="'+p.fav+'"></canvas>':'<span class="nofl"></span>')+'<b>'+esc(r.u)+'</b><span>Lv '+num(p.lvl)+'</span><span>'+num(p.w)+' W</span><span>'+num(p.g)+' G</span></button>';}).join('');
+    box.querySelectorAll('canvas[data-fl]').forEach(cv=>drawFlag(cv.getContext('2d'),C[+cv.dataset.fl],0,0,30,19));
+    box.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{acView=x.dataset.u;acTab=2;tabSync();renderAcct();});return;}
+  // find player
+  b.innerHTML='<div class="acfind"><form id="acS"><input id="acQ" maxlength="16" placeholder="Type a username" spellcheck="false" autocomplete="off"><button class="item go2" type="submit">Search</button></form><div class="acres" id="acRes"></div><div id="acCard"></div></div>';
+  const q=document.getElementById('acQ');q.addEventListener('keydown',e=>e.stopPropagation());
+  const showP=async u=>{const el=document.getElementById('acCard');el.innerHTML='<p class="acstat">Loading…</p>';let r;try{r=await rpc('v1s_profile',{p_user:u});}catch(e){el.innerHTML='<p class="acstat bad">Couldn\'t load that player.</p>';return;}
+    if(!r||r.error){el.innerHTML='<p class="acstat bad">'+esc((r&&r.error)||'Not found')+'</p>';return;}el.innerHTML=profCard(r.u,r.p,r.since);fillProf(el,r.u,r.p);};
+  document.getElementById('acS').onsubmit=async e=>{e.preventDefault();const v=q.value.trim();if(!v)return;const res=document.getElementById('acRes');res.innerHTML='';
+    let l;try{l=await rpc('v1s_search',{p_q:v});}catch(err){res.innerHTML='<p class="acstat bad">Search failed.</p>';return;}
+    if(!Array.isArray(l)||!l.length){res.innerHTML='<p class="acstat">No players start with that.</p>';document.getElementById('acCard').innerHTML='';return;}
+    if(l.length===1){showP(l[0].u);return;}res.innerHTML=l.map(r=>'<button data-u="'+esc(r.u)+'">'+esc(r.u)+' <small>Lv '+num((r.p||{}).lvl)+'</small></button>').join('');
+    res.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{res.innerHTML='';showP(x.dataset.u);});};
+  if(acView){q.value=acView;showP(acView);acView=null;}
+}
+function tabSync(){document.querySelectorAll('#acTab button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===acTab));}
+seg('acTab',v=>{acTab=v;renderAcct();});
+document.getElementById('acBtn').addEventListener('click',()=>{acTab=0;tabSync();show('sAcct');renderAcct();});
+acBtnSync();setTimeout(acctStart,300);
+
 /* ---------- achievements, celebrations, daily challenge, training ---------- */
 const ACH=[
   ['first','Off the mark','Score your first goal',null],['hattrick','Hat-trick hero','Score 3 goals in one match','backflip'],['header','Head master','Score with a header','ear'],
@@ -3124,7 +3251,7 @@ function toastReflow(panelNow){ // a menu opened or closed while a notification 
   el.classList.toggle('ingame',!panelNow);ovEl.classList.remove('toasting');
 }
 function achFull(){ // checks once a match is over
-  if(TRAIN)return;try{statRecord();}catch(e){}const me=myIdx(),d=score[me]-score[1-me],st=ST[me]||{};
+  if(TRAIN)return;setTimeout(()=>{try{cloudSave();}catch(e){}},1500);try{statRecord();}catch(e){}const me=myIdx(),d=score[me]-score[1-me],st=ST[me]||{};
   {const mult=cpu&&!NET?[1,1.5,2.2][diff]:1,xp=Math.round((20+(st.goals||0)*10+(d>0?15:d===0?5:0))*(cpu&&!NET?[1,1.25,1.5][diff]:1)),co=Math.round((15+(st.goals||0)*7+(d>0?15:d===0?5:0))*mult)+(NET&&d>0?30:0);
     PROF.stats.m++;if(d>0)PROF.stats.w++;PROF.stats.g+=st.goals||0;reward(xp,co);const oe=document.getElementById('oEarn');if(oe)oe.textContent='+'+xp+' XP · +'+co+' coins'+(mult>1?' ('+['Easy','Normal','Hard'][diff]+' ×'+mult+')':'');}
   if((st.goals||0)>=1)ach('first');if((st.goals||0)>=3)ach('hattrick');
