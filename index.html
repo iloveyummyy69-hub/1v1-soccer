@@ -1101,7 +1101,9 @@ kbd{display:inline-block;min-width:28px;padding:1px 7px;border-radius:6px;backgr
 #ov .acstat{font:800 calc(1.5*var(--u)) Nunito,Arial,sans-serif!important;color:#62d0ff!important;margin:calc(.6*var(--u)) 0 0!important;min-height:1.2em}#ov .acstat.bad{color:#ff8a8a!important}
 #ov .acnote{font-size:calc(1.25*var(--u))!important;color:#7f9ab8!important}
 #ov .aclb{display:flex;flex-direction:column;gap:calc(.4*var(--u))}
-#ov .acrowp{display:grid;grid-template-columns:calc(3.5*var(--u)) calc(3.2*var(--u)) 1fr calc(7*var(--u)) calc(7*var(--u)) calc(7*var(--u));align-items:center;gap:calc(.8*var(--u));padding:calc(.6*var(--u)) calc(1*var(--u));border-radius:calc(.9*var(--u));border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;text-align:left;font:800 calc(1.6*var(--u)) Nunito,Arial,sans-serif}
+#ov .lbtabs{display:flex;flex-wrap:wrap;gap:calc(.45*var(--u));margin-bottom:calc(1*var(--u))}#ov .lbtabs button{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:#cfe0f2;border-radius:99px;padding:calc(.3*var(--u)) calc(1*var(--u));font:800 calc(1.3*var(--u)) Nunito,Arial,sans-serif;cursor:pointer}#ov .lbtabs button[aria-pressed=true]{background:#ffd23f;color:#2a1600;border-color:#ffd23f}
+#ov .acrowp strong{font:700 calc(1.8*var(--u)) Play,Arial,sans-serif;color:#ffe27a;text-align:right;white-space:nowrap}#ov .acrowp.top1 em{color:#ffd23f}#ov .acrowp.top2 em{color:#d6dde6}#ov .acrowp.top3 em{color:#e09a5a}
+#ov .acrowp{display:grid;grid-template-columns:calc(3.5*var(--u)) calc(3.2*var(--u)) 1fr calc(6*var(--u)) calc(14*var(--u));align-items:center;gap:calc(.8*var(--u));padding:calc(.6*var(--u)) calc(1*var(--u));border-radius:calc(.9*var(--u));border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#fff;cursor:pointer;text-align:left;font:800 calc(1.6*var(--u)) Nunito,Arial,sans-serif}
 #ov .acrowp:hover{border-color:#ffd23f}#ov .acrowp.me{background:rgba(255,210,63,.14);border-color:rgba(255,210,63,.5)}
 #ov .acrowp em{font-style:normal;font:700 calc(1.8*var(--u)) Play,Arial,sans-serif;color:#ffe27a;text-align:center}#ov .acrowp canvas{width:calc(3*var(--u));height:calc(1.9*var(--u))}#ov .acrowp b{font:700 calc(1.8*var(--u)) Play,Arial,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ov .acrowp span{color:#cfe0f2;text-align:right}
 #ov .acfind form{display:flex;gap:calc(1*var(--u));margin-bottom:calc(1*var(--u))}#ov .acfind input{flex:1}
@@ -1110,7 +1112,7 @@ kbd{display:inline-block;min-width:28px;padding:1px 7px;border-radius:6px;backgr
 #ov .acpc{display:flex;flex-direction:column;align-items:center;gap:calc(.4*var(--u));padding:calc(1.2*var(--u));border-radius:calc(1.6*var(--u));background:radial-gradient(circle at 50% 30%,#1d4f8a,#0b1628 75%);border:calc(.25*var(--u)) solid #3b9cff}
 #ov .acpv{width:calc(14*var(--u));height:calc(14*var(--u))}#ov .acu{font:700 calc(2.6*var(--u)) Play,Arial,sans-serif;color:#fff}#ov .aclv{font:900 calc(1.4*var(--u)) Nunito,Arial,sans-serif;color:#2a1600;background:#ffd23f;border-radius:99px;padding:calc(.15*var(--u)) calc(1*var(--u))}
 #ov .acfav{display:flex;align-items:center;gap:calc(.5*var(--u));font:800 calc(1.4*var(--u)) Nunito,Arial,sans-serif;color:#cfe0f2}#ov .acfav canvas{width:calc(3*var(--u));height:calc(1.9*var(--u))}
-#ov .acst{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#ov .acst{grid-template-columns:repeat(5,minmax(0,1fr))!important}#ov .acst div{padding:calc(.5*var(--u)) calc(.8*var(--u))!important}#ov .acst b{font-size:calc(2*var(--u))!important}
 /* smooth entrance for every panel */
 #ov .panel:not([hidden]):not(#sMain){animation:pin .38s cubic-bezier(.2,.9,.25,1.15)}
 @keyframes pin{from{opacity:0;transform:translate(-50%,-47%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -3126,7 +3128,7 @@ const SKIPK=['v1s_acct','v1s_syncat'];
 function collectSave(){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&/^v1s_[a-z0-9_]+$/.test(k)&&!SKIPK.includes(k))o[k]=localStorage.getItem(k);}}catch(e){}return o;}
 function applySave(sv,at){try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('v1s_')&&!SKIPK.includes(k))ks.push(k);}ks.forEach(k=>localStorage.removeItem(k));
   for(const k in sv)if(/^v1s_[a-z0-9_]+$/.test(k)&&!SKIPK.includes(k)&&typeof sv[k]==='string')localStorage.setItem(k,sv[k]);if(at)localStorage.setItem('v1s_syncat',String(at));}catch(e){}location.reload();}
-function cloudProfile(){return {lvl:PROF.lvl,xp:PROF.xp,m:PROF.stats.m,w:PROF.stats.w,g:PROF.stats.g,pw:PROF.stats.pw,ach:ACH.filter(a=>ACHS[a[0]]).length,items:ITEMS.filter(owns).length,
+function cloudProfile(){const S=STATS||{};return {hg:S.hg|0,lg:S.lg|0,cs:S.cs|0,st:S.st|0,best:S.best|0,big:S.big|0,wc:(CAB.cups||[]).length,lvl:PROF.lvl,xp:PROF.xp,m:PROF.stats.m,w:PROF.stats.w,g:PROF.stats.g,pw:PROF.stats.pw,ach:ACH.filter(a=>ACHS[a[0]]).length,items:ITEMS.filter(owns).length,
   fav:PROF.fav!=null?PROF.fav:undefined,look:{hs:eqv('hair')||undefined,hair:eqv('colour')||undefined,acc:eqv('acc')||undefined,boot:eqv('boots')||undefined}};}
 let lastSaved='',saveBusy=false,saveAt=null,saveErr='';
 async function cloudSave(force){if(!HOSTED||!ACCT||saveBusy)return;const sv=collectSave(),js=JSON.stringify(sv);if(!force&&js===lastSaved)return;saveBusy=true;
@@ -3137,6 +3139,7 @@ function acctDrop(msg){ACCT=null;try{localStorage.removeItem('v1s_acct');localSt
 function acBtnSync(){const b=document.getElementById('acBtn');if(!b)return;b.hidden=!HOSTED;if(!HOSTED)return;
   b.innerHTML=ACCT?'<i class="acdot'+(saveErr?' bad':'')+'"></i><span><b></b><small>'+(saveErr?'Not saved':saveAt?'Saved':'Cloud save on')+' · Players</small></span>':'<i class="acdot off"></i><span><b>Sign in to save</b><small>Accounts &amp; leaderboard</small></span>';
   if(ACCT)b.querySelector('b').textContent=ACCT.u;}
+const LBS=[['w','Wins','wins'],['rate','Win rate','%'],['g','Goals','goals'],['lvl','Level','Lv'],['m','Matches','played'],['hg','Headers','headers'],['lg','Long range','goals'],['cs','Clean sheets','clean'],['st','Stomps','stomps'],['best','Win streak','in a row'],['big','Biggest win','+'],['pw','Shootouts','won'],['wc','World Cups','cups'],['ach','Achievements','unlocked'],['items','Items','owned']];
 let acTab=0,acSort='w',acView=null,acMode='in',acMsg='';
 async function acctStart(){if(!HOSTED)return;acBtnSync();
   if(ACCT){try{const r=await rpc('v1s_load',{p_token:ACCT.t});if(r&&r.error==='signed_out'){acctDrop('Signed out. Sign in again.');return;}
@@ -3150,7 +3153,7 @@ function lookSt(p){const fav=Number.isInteger(p.fav)&&p.fav>=0&&p.fav<NC?p.fav:0
 const num=v=>Number.isFinite(v)?v:0;
 function profCard(u,p,since){const [fav,st]=lookSt(p||{}),m=num(p.m),w=num(p.w);
   return '<div class="acprof"><div class="acpc"><canvas class="acpv" width="140" height="140" data-pv="1"></canvas><b class="acu"></b><span class="aclv">Level '+num(p.lvl)+'</span>'+(Number.isInteger(p.fav)?'<span class="acfav"><canvas width="30" height="19" data-fl="'+fav+'"></canvas>'+esc(C[fav]?C[fav].n:'')+'</span>':'')+'</div>'+
-    '<div class="lkst acst">'+[['Matches',m],['Wins',w],['Win rate',m?Math.round(w/m*100)+'%':'–'],['Goals',num(p.g)],['Shootouts won',num(p.pw)],['Achievements',num(p.ach)+' / '+ACH.length],['Items',num(p.items)],['Joined',since?new Date(since).toLocaleDateString():'–']].map(q=>'<div><small>'+q[0]+'</small><b>'+q[1]+'</b></div>').join('')+'</div></div>';}
+    '<div class="lkst acst">'+[['Matches',m],['Wins',w],['Win rate',m?Math.round(w/m*100)+'%':'–'],['Goals',num(p.g)],['Headers',num(p.hg)],['Long range',num(p.lg)],['Clean sheets',num(p.cs)],['Stomps',num(p.st)],['Best streak',num(p.best)],['Biggest win',p.big?'+'+num(p.big):'–'],['Shootouts won',num(p.pw)],['World Cups',num(p.wc)],['Achievements',num(p.ach)+' / '+ACH.length],['Items',num(p.items)],['Joined',since?new Date(since).toLocaleDateString():'–']].map(q=>'<div><small>'+q[0]+'</small><b>'+q[1]+'</b></div>').join('')+'</div></div>';}
 function fillProf(el,u,p){el.querySelector('.acu').textContent=u;const [fav,st]=lookSt(p||{});preview(el.querySelector('.acpv'),fav,st,1);el.querySelectorAll('canvas[data-fl]').forEach(cv=>drawFlag(cv.getContext('2d'),C[+cv.dataset.fl],0,0,30,19));}
 async function renderAcct(){
   const b=document.getElementById('acBody');document.getElementById('acSum').textContent='';
@@ -3179,11 +3182,13 @@ async function renderAcct(){
           await cloudSave(true);renderAcct();}}
       catch(err){er.textContent='Couldn\'t reach the server. Check your internet.';er.className='acstat bad';btn.disabled=false;}};
     return;}
-  if(acTab===1){b.innerHTML='<div class="lkbar"><div><small>Leaderboard</small><b>Top 50</b></div><div class="lkchips">'+[['w','Wins'],['lvl','Level'],['g','Goals']].map(q=>'<button data-sort="'+q[0]+'" aria-pressed="'+(acSort===q[0])+'">'+q[1]+'</button>').join('')+'</div></div><div class="aclb"><p class="acstat">Loading…</p></div>';
+  if(acTab===1){const L=LBS.find(q=>q[0]===acSort)||LBS[0];
+    b.innerHTML='<div class="lbtabs">'+LBS.map(q=>'<button data-sort="'+q[0]+'" aria-pressed="'+(acSort===q[0])+'">'+q[1]+'</button>').join('')+'</div><div class="lkbar"><div><small>Top 50</small><b>'+L[1]+'</b></div><p>'+(acSort==='rate'?'Players with 10+ matches.':'Updates when players save.')+'</p></div><div class="aclb"><p class="acstat">Loading…</p></div>';
     b.querySelectorAll('[data-sort]').forEach(x=>x.onclick=()=>{acSort=x.dataset.sort;renderAcct();});
     let list;try{list=await rpc('v1s_leaderboard',{p_sort:acSort});}catch(e){b.querySelector('.aclb').innerHTML='<p class="acstat bad">Couldn\'t load the leaderboard.</p>';return;}
-    if(acTab!==1)return;const box=b.querySelector('.aclb');if(!Array.isArray(list)||!list.length){box.innerHTML='<p class="acstat">No players yet. Make an account to be the first.</p>';return;}
-    box.innerHTML=list.map((r,i)=>{const p=r.p||{};return '<button class="acrowp'+(ACCT&&r.u===ACCT.u?' me':'')+'" data-u="'+esc(r.u)+'"><em>'+(i+1)+'</em>'+(Number.isInteger(p.fav)&&C[p.fav]?'<canvas width="30" height="19" data-fl="'+p.fav+'"></canvas>':'<span class="nofl"></span>')+'<b>'+esc(r.u)+'</b><span>Lv '+num(p.lvl)+'</span><span>'+num(p.w)+' W</span><span>'+num(p.g)+' G</span></button>';}).join('');
+    if(acTab!==1||acSort!==L[0])return;const box=b.querySelector('.aclb');if(!Array.isArray(list)||!list.length){box.innerHTML='<p class="acstat">No players here yet.</p>';return;}
+    const fmt=v=>{v=num(Number(v));return acSort==='rate'?v.toFixed(1)+'%':acSort==='lvl'?'Lv '+v:acSort==='big'?'+'+v:v.toLocaleString()+' '+L[2];};
+    box.innerHTML=list.map((r,i)=>{const p=r.p||{};return '<button class="acrowp'+(ACCT&&r.u===ACCT.u?' me':'')+(i<3?' top'+(i+1):'')+'" data-u="'+esc(r.u)+'"><em>'+(i+1)+'</em>'+(Number.isInteger(p.fav)&&C[p.fav]?'<canvas width="30" height="19" data-fl="'+p.fav+'"></canvas>':'<span class="nofl"></span>')+'<b>'+esc(r.u)+'</b><span>Lv '+num(p.lvl)+'</span><strong>'+esc(fmt(r.v))+'</strong></button>';}).join('');
     box.querySelectorAll('canvas[data-fl]').forEach(cv=>drawFlag(cv.getContext('2d'),C[+cv.dataset.fl],0,0,30,19));
     box.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{acView=x.dataset.u;acTab=2;tabSync();renderAcct();});return;}
   // find player
