@@ -2465,7 +2465,7 @@ function drawP(p){
     c.fillStyle='#7ec8f2';c.beginPath();c.ellipse(hx+f*hr*.45,hy+hr*.25,hr*.07,hr*.12,0,0,Math.PI*2);c.fill();}
   else if(p.stun>0){c.moveTo(hx+f*hr*.38,hy+hr*.55);c.quadraticCurveTo(hx+f*hr*.5,hy+hr*.42,hx+f*hr*.6,hy+hr*.55);c.quadraticCurveTo(hx+f*hr*.68,hy+hr*.65,hx+f*hr*.78,hy+hr*.52);c.stroke();}
   else{c.moveTo(hx+f*hr*.4,hy+hr*.55);c.lineTo(hx+f*hr*.72,hy+hr*.5);c.stroke();}
-  if(t.acc)drawAcc(t.acc,hx,hy,hr,f);
+  if(t.acc){const HAT=/^(cap|crown|halo|beanie|party|viking|wizard|cowboy|santa|horns|tophat|prop|pirate|antenna|chef)/;(Array.isArray(t.acc)?t.acc:[t.acc]).filter(Boolean).map((a,k)=>[HAT.test(a)?1:0,k,a]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(([,,a])=>drawAcc(a,hx,hy,hr,f));}
   arm(p,hx,hy,hr,f,0); // front arm
   if(p.stun>0){ // dizzy stars
     for(let i=0;i<3;i++){const a=p.stun*.25+i*2.094,x=hx+Math.cos(a)*hr*.95,y=hy-hr-8+Math.sin(a)*hr*.28;
@@ -3453,7 +3453,7 @@ async function acctStart(){if(!HOSTED)return;acBtnSync();
 }
 function lookSt(p){const fav=Number.isInteger(p.fav)&&p.fav>=0&&p.fav<NC?p.fav:0,st=Object.assign({},roster(fav)[0]),lk=p.look||{};
   if(typeof lk.hs==='string')st.hs=lk.hs;if(typeof lk.hair==='string'&&/^#[0-9a-f]{3,8}$/i.test(lk.hair))st.hair=lk.hair;if(typeof lk.boot==='string'&&/^#[0-9a-f]{3,8}$/i.test(lk.boot))st.boot=lk.boot;
-  st.look={acc:typeof lk.acc==='string'?lk.acc:null};return [fav,st];}
+  st.look={acc:Array.isArray(lk.acc)?lk.acc.filter(x=>typeof x==='string').slice(0,3):typeof lk.acc==='string'?lk.acc:null};return [fav,st];}
 const num=v=>Number.isFinite(v)?v:0;
 function profCard(u,p,since){const [fav,st]=lookSt(p||{}),m=num(p.m),w=num(p.w);
   return '<div class="acprof"><div class="acpc"><canvas class="acban" width="300" height="360"></canvas><canvas class="acpv" width="140" height="140" data-pv="1"></canvas><b class="acu"></b><span class="actit"></span><span class="aclv">Level '+num(p.lvl)+'</span>'+(Number.isInteger(p.fav)?'<span class="acfav"><canvas width="30" height="19" data-fl="'+fav+'"></canvas>'+esc(C[fav]?C[fav].n:'')+'</span>':'')+'</div>'+
@@ -3659,14 +3659,14 @@ const CATN={boots:'Boots',hair:'Hairstyle',colour:'Hair colour',acc:'Accessory',
 let dsF='all';
 function renderDShop(body){
   try{localStorage.setItem('v1s_ds',dsDay());}catch(e){}
-  const all=dsOffers(),ord={legendary:0,epic:1,rare:2,common:3},cats=[...new Set(all.map(i=>i.cat))],cur=it=>it.cat==='cele'?CELESEL===it.v:eqItem(it.cat).id===it.id;
+  const all=dsOffers(),ord={legendary:0,epic:1,rare:2,common:3},cats=[...new Set(all.map(i=>i.cat))],cur=it=>isEq(it)&&!(it.cat==='acc'&&it.v);
   if(dsF!=='all'&&!cats.includes(dsF))dsF='all';
   const offs=all.filter(i=>dsF==='all'||i.cat===dsF).sort((a,b)=>ord[a.r]-ord[b.r]),got=all.filter(owns).length;
   document.getElementById('lockSum').textContent='You own '+got+' of today\'s '+all.length+' items.';
   body.innerHTML='<div class="dshop"><div class="dshead"><div><h3>Daily Shop</h3><p>'+all.length+' exclusive items today. They can\'t be found anywhere else.</p></div><div class="dsclock"><small>Refreshes in</small><b id="dsT">'+dsLeft()+'</b></div></div>'+
     '<div class="dsfil">'+['all',...cats].map(k=>'<button data-dsf="'+k+'" aria-pressed="'+(dsF===k)+'">'+(k==='all'?'All':{boots:'Boots',hair:'Hairstyles',colour:'Hair colours',acc:'Accessories',kit:'Kits',ball:'Balls',banner:'Banners',title:'Titles',sb:'Scoreboards',stad:'Stadiums',cele:'Celebrations'}[k])+' <em>'+(k==='all'?all.length:all.filter(i=>i.cat===k).length)+'</em></button>').join('')+'</div><div class="dsgrid">'+
     offs.map(it=>{const R=RAR[it.r],own=owns(it),can=PROF.coins>=it.price;
-      const act=cur(it)?'<div class="dsbtn on">✓ Equipped</div>':own?'<button class="dsbtn eq" '+(it.cat==='cele'?'data-ceq="'+it.v+'"':'data-eq="'+it.id+'"')+'>Equip</button>':'<button class="dsbtn buy" data-buy="'+it.id+'"'+(can?'':' disabled')+'><i class="cn"></i>'+it.price.toLocaleString()+'</button>';
+      const act=cur(it)?'<div class="dsbtn on">✓ Equipped</div>':own?'<button class="dsbtn eq" '+(it.cat==='cele'?'data-ceq="'+it.v+'"':'data-eq="'+it.id+'"')+'>'+(it.cat==='acc'&&isEq(it)?'✓ Wearing · Take off':'Equip')+'</button>':'<button class="dsbtn buy" data-buy="'+it.id+'"'+(can?'':' disabled')+'><i class="cn"></i>'+it.price.toLocaleString()+'</button>';
       return '<div class="dsc'+(own?' own':'')+'" style="--rc:'+R[1]+'"><div class="dsth"><canvas width="240" height="180" data-ds="'+it.id+'"></canvas>'+(it.cat==='cele'?'':'<button class="dspv" data-pv="'+it.id+'" title="Preview">⤢</button>')+'</div><div class="dsinfo"><b title="'+it.name+'">'+it.name+'</b><small><span style="color:'+R[1]+'">'+R[0]+'</span> · '+CATN[it.cat]+'</small></div>'+act+'</div>';}).join('')+
     '</div></div><div class="pvw" id="pvw" hidden><div class="pvbox"><div class="pvh"><b id="pvN"></b><small id="pvR"></small></div><canvas id="pvC" width="640" height="360"></canvas><div class="pvf" id="pvF"></div></div></div>';
   body.querySelectorAll('canvas[data-ds]').forEach(cv=>itemPreview(cv,ITEMS.find(i=>i.id===cv.dataset.ds)));
@@ -4307,12 +4307,15 @@ function dsDay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+
 function dsOffers(){let h=0;for(const ch of 'ds'+dsDay())h=(h*31+ch.charCodeAt(0))>>>0;const rnd=()=>{h^=h<<13;h>>>=0;h^=h>>17;h^=h<<5;h>>>=0;return h/4294967296;};
   const out=[];for(const [r,n] of [['legendary',2],['epic',4],['rare',8],['common',16]]){const a=ITEMS.filter(i=>i.unlock&&i.unlock.daily&&i.r===r);for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]];}out.push(...a.slice(0,n));}return out;}
 function eqItem(cat){const id=PROF.eq[cat],it=ITEMS.find(q=>q.id===id&&q.cat===cat);return it&&owns(it)?it:ITEMS.find(q=>q.cat===cat);}
-function eqv(cat){return eqItem(cat).v;}
+function accIds(){const a=Array.isArray(PROF.eq.accs)?PROF.eq.accs:(PROF.eq.acc?[PROF.eq.acc]:[]);const out=[];for(const id of a){const it=ITEMS.find(q=>q.id===id&&q.cat==='acc');if(it&&it.v&&owns(it)&&!out.includes(id))out.push(id);}return out.slice(0,3);}
+function isEq(it){if(it.cat==='acc'){const L=accIds();return it.v?L.includes(it.id):!L.length;}if(it.cat==='cele')return CELESEL===it.v;return eqItem(it.cat).id===it.id;}
+function setAccs(L){PROF.eq.accs=L.slice(0,3);PROF.eq.acc=L[0]||'a_none';}
+function eqv(cat){if(cat==='acc'){const v=accIds().map(id=>ITEMS.find(q=>q.id===id).v);return v.length?v:null;}return eqItem(cat).v;}
 let RLOOK=[null,null];
 // my equipped items as ids, sent to the other player online
-function lookIds(){const o={};for(const k of ['boots','hair','colour','acc','kit','ball']){const it=eqItem(k);if(it&&it.v)o[k]=it.id;}return o;}
+function lookIds(){const o={};for(const k of ['boots','hair','colour','kit','ball']){const it=eqItem(k);if(it&&it.v)o[k]=it.id;}const A=accIds();if(A.length)o.acc=A.length===1?A[0]:A;return o;}
 // turn the other player's ids back into looks, ignoring anything that isn't a real item
-function lookFrom(ids){if(!ids||typeof ids!=='object')return null;const o={};for(const k of ['boots','hair','colour','acc','kit','ball']){const it=typeof ids[k]==='string'&&ITEMS.find(i=>i.id===ids[k]&&i.cat===k);if(it)o[k]=it.v;}return o;}
+function lookFrom(ids){if(!ids||typeof ids!=='object')return null;const o={};for(const k of ['boots','hair','colour','kit','ball']){const it=typeof ids[k]==='string'&&ITEMS.find(i=>i.id===ids[k]&&i.cat===k);if(it)o[k]=it.v;}if(Array.isArray(ids.acc)){const v=ids.acc.slice(0,3).map(id=>typeof id==='string'&&ITEMS.find(i=>i.id===id&&i.cat==='acc')).filter(i=>i&&i.v).map(i=>i.v);if(v.length)o.acc=v;}else if(typeof ids.acc==='string'){const it=ITEMS.find(i=>i.id===ids.acc&&i.cat==='acc');if(it&&it.v)o.acc=it.v;}return o;}
 const BSK=()=>{if(NET&&NET.role!=='host'&&RLOOK[0]&&RLOOK[0].ball)return RLOOK[0].ball;return eqv('ball');};const thm=()=>{const v=eqv('stad');return typeof v==='string'&&v.startsWith('xt:')?v.split(':')[1]:v;};
 function stX(){try{if(PARK)return null;const v=eqv('stad');if(typeof v!=='string'||!v.startsWith('xt:'))return null;const q=v.split(':');return {s1:q[2],s2:q[3],seat:q[4]};}catch(e){return null;}}
 function lookOn(){return !TRAIN&&(cpu||NET)&&!(PENM&&false);}
@@ -4449,6 +4452,7 @@ function itemPreview(cv,it,onP){
   if(it.cat==='title'){drawBanner(g,w,h,eqv('banner'));g.fillStyle='rgba(0,0,0,.45)';g.fillRect(0,h*.34,w,h*.32);g.fillStyle='#ffe27a';g.font='bold '+Math.round(h*.16)+'px Play,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(it.v,w/2,h/2,w*.92);return;}
   if(['hair','colour','acc','boots'].includes(it.cat)){const t0=PROF.fav!=null?PROF.fav:teams[0],st=Object.assign({},roster(t0)[0]);
     const look={};if(it.cat==='hair'&&it.v)look.hs=it.v;if(it.cat==='colour'&&it.v)look.hair=it.v;if(it.cat==='acc'&&it.v)look.acc=it.v;if(it.cat==='boots'&&it.v)look.boot=it.v;
+    if(it.cat==='acc'&&it.v){const W=eqv('acc')||[];look.acc=W.includes(it.v)?W:[...W,it.v].slice(-3);}
     const cur={hs:eqv('hair'),hair:eqv('colour'),acc:eqv('acc'),boot:eqv('boots')};for(const k in cur)if(cur[k]&&!(k in look))look[k]=cur[k];
     if(look.hs)st.hs=look.hs;if(look.hair)st.hair=look.hair;if(look.boot)st.boot=look.boot;st.look={acc:look.acc};preview(cv,t0,st,1);return;}
   if(it.cat==='kit'){g.fillStyle=it.v||C[PROF.fav!=null?PROF.fav:teams[0]].kit;g.beginPath();g.moveTo(w*.3,h*.2);g.lineTo(w*.42,h*.14);g.quadraticCurveTo(w*.5,h*.24,w*.58,h*.14);g.lineTo(w*.7,h*.2);g.lineTo(w*.86,h*.36);g.lineTo(w*.76,h*.46);g.lineTo(w*.7,h*.4);g.lineTo(w*.7,h*.86);g.lineTo(w*.3,h*.86);g.lineTo(w*.3,h*.4);g.lineTo(w*.24,h*.46);g.lineTo(w*.14,h*.36);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.stroke();return;}
@@ -4472,14 +4476,14 @@ let shopSel={},shopFilter=0,achFilter=0;
 const RO={common:0,rare:1,epic:2,legendary:3};
 function shopList(cat){return ITEMS.filter(it=>it.cat===cat&&vis(it)).map((it,k)=>[it,k]).sort((a,b)=>(RO[a[0].r]-RO[b[0].r])||((a[0].price===0&&!a[0].unlock?-1:0)-(b[0].price===0&&!b[0].unlock?-1:0))||a[1]-b[1]).map(q=>q[0]);}
 function lockTxt(it){return it.unlock.daily?'Only in the Daily Shop':it.unlock.lvl?'Reach level '+it.unlock.lvl:it.unlock.sp?'Season pass tier '+it.unlock.sp:'Achievement: '+ACH.find(a=>a[0]===it.unlock.ach)[1];}
-function itemTag(it,cur){const own=owns(it);if(cur===it.id)return '<span class="lktag eqd">✓ Equipped</span>';if(own)return '<span class="lktag own">Owned</span>';
+function itemTag(it,cur){const own=owns(it);if(isEq(it))return '<span class="lktag eqd">✓ Equipped</span>';if(own)return '<span class="lktag own">Owned</span>';
   if(it.unlock)return '<span class="lktag lck">'+LOCKSVG+(it.unlock.daily?'Daily shop':it.unlock.lvl?'Lv '+it.unlock.lvl:it.unlock.sp?'Season '+it.unlock.sp:'Achievement')+'</span>';return '<span class="lktag pr'+(PROF.coins>=it.price?'':' poor')+'"><i class="cn"></i>'+it.price+'</span>';}
 function renderShop(body){if(!CATS.some(c=>c[0]===shopCat))shopCat='boots';itemAch();
   const all=shopList(shopCat),cur=eqItem(shopCat).id,list=all.filter(it=>shopFilter===0||(shopFilter===1?owns(it):!owns(it)));
   if(!shopSel[shopCat]||!all.some(i=>i.id===shopSel[shopCat]))shopSel[shopCat]=cur;
   const cats=CATS.map(([k,n])=>{const L=ITEMS.filter(i=>i.cat===k&&vis(i));return '<button data-cat="'+k+'" aria-pressed="'+(k===shopCat)+'"><canvas width="120" height="96" data-ci="'+k+'"></canvas><span><b>'+n+'</b><small>'+L.filter(owns).length+' / '+L.length+'</small></span></button>';}).join('');
   body.innerHTML='<div class="lkshop"><div class="lkcats">'+cats+'</div><div class="lkmid"><div class="lkchips">'+['All','Owned','Not owned'].map((n,k)=>'<button data-sf="'+k+'" aria-pressed="'+(shopFilter===k)+'">'+n+'</button>').join('')+'<span class="lkcnt">'+all.filter(owns).length+' of '+all.length+' owned</span></div><div class="lkgrid">'+
-    (list.length?list.map(it=>{const R=RAR[it.r];return '<button class="lkc r-'+it.r+(cur===it.id?' eq':'')+(shopSel[shopCat]===it.id?' pick':'')+(owns(it)?'':' nown')+'" data-sel="'+it.id+'" style="--rc:'+R[1]+'"><div class="lkth"><canvas width="120" height="96"></canvas></div><b>'+it.name+'</b><div class="lkf"><small>'+R[0]+'</small>'+itemTag(it,cur)+'</div></button>';}).join(''):'<p class="lkempty">Nothing here yet.</p>')+
+    (list.length?list.map(it=>{const R=RAR[it.r];return '<button class="lkc r-'+it.r+(isEq(it)?' eq':'')+(shopSel[shopCat]===it.id?' pick':'')+(owns(it)?'':' nown')+'" data-sel="'+it.id+'" style="--rc:'+R[1]+'"><div class="lkth"><canvas width="120" height="96"></canvas></div><b>'+it.name+'</b><div class="lkf"><small>'+R[0]+'</small>'+itemTag(it,cur)+'</div></button>';}).join(''):'<p class="lkempty">Nothing here yet.</p>')+
     '</div></div><div class="lkshow" id="lkShow"></div></div>'+
     '<div class="pvw" id="pvw" hidden><div class="pvbox"><div class="pvh"><b id="pvN"></b><small id="pvR"></small></div><canvas id="pvC" width="640" height="360"></canvas><div class="pvf" id="pvF"></div></div></div>';
   body.querySelectorAll('.lkc canvas').forEach((cv,k)=>itemPreview(cv,list[k]));
@@ -4487,9 +4491,9 @@ function renderShop(body){if(!CATS.some(c=>c[0]===shopCat))shopCat='boots';itemA
   shopShow();
 }
 function shopShow(){
-  const el=document.getElementById('lkShow');if(!el)return;const it=ITEMS.find(q=>q.id===shopSel[shopCat]);if(!it)return;const R=RAR[it.r],own=owns(it),eqd=eqItem(it.cat).id===it.id,can=PROF.coins>=it.price;
-  const how=it.price===0&&!it.unlock?'Free starter item':own?'In your collection':it.unlock?lockTxt(it):'Buy it from the shop';
-  const act=eqd?'<div class="lkbtn done">✓ Equipped</div>':own?'<button class="lkbtn" data-eq="'+it.id+'">Equip</button>':it.unlock?'<div class="lkbtn lockd">'+LOCKSVG+lockTxt(it)+'</div>':
+  const el=document.getElementById('lkShow');if(!el)return;const it=ITEMS.find(q=>q.id===shopSel[shopCat]);if(!it)return;const R=RAR[it.r],own=owns(it),eqd=isEq(it),can=PROF.coins>=it.price,AC=it.cat==='acc'&&it.v,nA=accIds().length;
+  const how=(it.cat==='acc'?'Wearing '+nA+' of 3 accessories. ':'')+(it.price===0&&!it.unlock?'Free starter item':own?'In your collection':it.unlock?lockTxt(it):'Buy it from the shop');
+  const act=eqd&&AC?'<button class="lkbtn" data-eq="'+it.id+'">✓ Wearing · Take off</button>':eqd?'<div class="lkbtn done">✓ Equipped</div>':own?'<button class="lkbtn" data-eq="'+it.id+'">'+(AC?(nA>=3?'Wear (swaps out '+ITEMS.find(q=>q.id===accIds()[0]).name+')':'Wear ('+(nA+1)+'/3)'):it.cat==='acc'?'Take everything off':'Equip')+'</button>':it.unlock?'<div class="lkbtn lockd">'+LOCKSVG+lockTxt(it)+'</div>':
     '<button class="lkbtn buy" data-buy="'+it.id+'"'+(can?'':' disabled')+'>Buy for <i class="cn"></i>'+it.price+'</button>'+(can?'':'<small class="lkneed">You need '+(it.price-PROF.coins)+' more coins</small>');
   el.style.setProperty('--rc',R[1]);el.className='lkshow r-'+it.r;
   el.innerHTML='<div class="lkstage"><canvas width="640" height="360" id="lkBig"></canvas><button class="lkexp" data-pv="'+it.id+'" title="Full preview">⤢</button></div><div class="lkinfo"><span class="lkrar">'+R[0]+'</span><h3>'+it.name+'</h3><p>'+how+'</p></div><div class="lkact">'+act+'</div>';
@@ -4556,7 +4560,7 @@ function bigPreview(cvp,it){
     const tmp=document.createElement('canvas');tmp.width=120;tmp.height=96;itemPreview(tmp,it,1);g.drawImage(tmp,w/2-h*.55,h*.02,h*1.1,h*.88);
     if(it.cat==='music'){g.fillStyle='#cfe0f2';g.font='800 22px Nunito,Arial,sans-serif';g.textAlign='center';g.fillText('Playing preview… plays when you score',w/2,h-20);}}
 }
-function pvFoot(it){const own=owns(it),eqd=eqItem(it.cat).id===it.id,can=PROF.coins>=it.price;
+function pvFoot(it){const own=owns(it),eqd=isEq(it)&&!(it.cat==='acc'&&it.v),can=PROF.coins>=it.price;
   document.getElementById('pvF').innerHTML=(eqd?'<span class="iq">Equipped</span>':own?'<button class="ibtn" data-eq="'+it.id+'">Equip</button>':it.unlock?'<span class="ilock">🔒 '+lockTxt(it)+'</span>':'<button class="ibtn buy" data-buy="'+it.id+'"'+(can?'':' disabled')+'>Buy · 🪙 '+it.price+'</button>')+'<button class="ibtn" data-pvclose="1">Close</button>';
 }
 function lockClick(e){
@@ -4565,7 +4569,7 @@ function lockClick(e){
   const cat=e.target.closest('[data-cat]');if(cat){shopCat=cat.dataset.cat;renderLock();return true;}
   const df=e.target.closest('[data-dsf]');if(df){dsF=df.dataset.dsf;renderLock();return true;}
   const ce=e.target.closest('[data-ceq]');if(ce){CELESEL=ce.dataset.ceq;try{localStorage.setItem('v1s_cele',CELESEL);}catch(e){}sfx.up();renderLock();return true;}
-  const eq=e.target.closest('[data-eq]');if(eq){const it=ITEMS.find(q=>q.id===eq.dataset.eq);PROF.eq[it.cat]=it.id;profSave();sfx.up();renderLock();return true;}
+  const eq=e.target.closest('[data-eq]');if(eq){const it=ITEMS.find(q=>q.id===eq.dataset.eq);if(it.cat==='acc'){let L=accIds();if(!it.v)L=[];else if(L.includes(it.id))L=L.filter(x=>x!==it.id);else{L.push(it.id);if(L.length>3)L.shift();}setAccs(L);}else PROF.eq[it.cat]=it.id;profSave();sfx.up();renderLock();return true;}
   const bu=e.target.closest('[data-buy]');if(bu&&!bu.disabled){const it=ITEMS.find(q=>q.id===bu.dataset.buy);if(it.unlock&&it.unlock.daily&&!dsOffers().includes(it))return true;if(it.unlock&&!it.unlock.daily)return true;if(PROF.coins>=it.price){PROF.coins-=it.price;PROF.owned[it.id]=1;PROF.eq[it.cat]=it.id;profSave();sfx.sign();renderLock();}return true;}
   const fv=e.target.closest('[data-fav]');if(fv){const d=+fv.dataset.fav;PROF.fav=PROF.fav==null?(d>0?0:NC-1):(PROF.fav+d+NC)%NC;profSave();renderLock();return true;}
   const mc=e.target.closest('[data-mc]');if(mc){mClaim(mc.dataset.mc);renderLock();return true;}
