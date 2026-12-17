@@ -1424,6 +1424,8 @@ let KIT=['#f4f4f4','#1e3b8a'],AWAY=[false,false];
 function computeKits(){
   const a=C[teams[0]],b=C[teams[1]];KIT=[a.kit,b.kit];AWAY=[false,false];
   if(cdist(a.kit,b.kit)<140){KIT[1]=awayKit(b);AWAY[1]=true;if(cdist(KIT[0],KIT[1])<140)KIT[1]=lum2(KIT[0])>150?'#222':'#f4f4f4';}
+  if(NET){const ks=[0,1].map(i=>i===myIdx()&&NET.role!=='spec'?eqv('kit'):RLOOK[i]&&RLOOK[i].kit);if(ks[0])KIT[0]=ks[0];if(ks[1])KIT[1]=ks[1];AWAY=[false,false];
+    if(cdist(KIT[0],KIT[1])<140){KIT[1]=awayKit(C[teams[1]]);AWAY[1]=true;if(cdist(KIT[0],KIT[1])<140)KIT[1]=lum2(KIT[0])>150?'#222':'#f4f4f4';}return;}
   let ek=null;try{ek=lookOn()?eqv('kit'):null;}catch(e){}if(ek){const me=myIdx(),o=1-me;KIT[me]=ek;if(cdist(KIT[me],KIT[o])<140){KIT[o]=awayKit(C[teams[o]]);AWAY[o]=true;if(cdist(KIT[me],KIT[o])<140)KIT[o]=lum2(ek)>150?'#222':'#f4f4f4';}}
 }
 function buildStadium(){
@@ -3240,7 +3242,7 @@ async function netHost(){
   if(!ROOMNS){onStat(roomNS.done?NOROOM:'Still connecting to online…');return;}const code=rcode();onStat('Opening a match…');
   let r;try{r=await ROOMNS.join('m-'+code.toLowerCase());}catch(e){onStat(roomErr(e&&e.code));return;}
   NET={role:'host',r,code,mid:0,gp:null,inp:{},over:0,msg:''};
-  const md=OMODES[onMode][0];NET.mode=md;r.presence({role:'host',ti:onTeam,pk:onPick,len:onLen,card:myCard(),md});ROOMNS.presence({og:{c:code,ti:onTeam,n:myCard().u,len:onLen,md}});
+  const md=OMODES[onMode][0];NET.mode=md;r.presence({role:'host',ti:onTeam,pk:onPick,len:onLen,card:myCard(),md,lk:lookIds()});ROOMNS.presence({og:{c:code,ti:onTeam,n:myCard().u,len:onLen,md}});
   document.getElementById('onCodeShow').textContent=code;document.getElementById('onWait').hidden=false;onStat('Hosting · send your friend the code');
   NET.off=r.onPeers(ch=>netPeersHost(ch));
 }
@@ -3248,7 +3250,7 @@ function netPeersHost(ch){
   if(!NET||NET.role!=='host')return;const g=ch.peers.find(p=>!p.sameTab&&p.presence&&p.presence.role==='guest');
   if(NET.gp&&ch.left.some(p=>p.peer===NET.gp)){NET.gp=null;netOppLeft();return;}
   if(g&&!NET.gp&&state==='menu'){NET.gp=g.peer;if(ROOMNS)ROOMNS.presence({og:{c:NET.code,ti:onTeam,n:myCard().u,len:onLen,md:NET.mode,live:1,vs:String((g.presence.card&&g.presence.card.u)||'Player').slice(0,16)}}).catch(()=>{});netApplyMode(NET.mode);if(ROOMNS)ROOMNS.presence({inv:null}).catch(()=>{});
-    teams=[onTeam,okTeam(g.presence.ti)];pick=[onPick,okPick(g.presence.pk)];cpu=true;len=onLen;startMatch();if(NET.mode==='gg')golden=true;}
+    RLOOK=[null,lookFrom(g.presence.lk)];teams=[onTeam,okTeam(g.presence.ti)];pick=[onPick,okPick(g.presence.pk)];cpu=true;len=onLen;startMatch();if(NET.mode==='gg')golden=true;}
 }
 function netInp(){const g=NET.r.peers().find(p=>p.peer===NET.gp),i=g&&g.presence&&g.presence.inp;return i&&typeof i==='object'?{l:!!i.l,r:!!i.r,j:!!i.j,k:!!i.k}:{};}
 async function netJoin(code){
@@ -3259,7 +3261,7 @@ async function netJoin(code){
   if(!host){r.leave();onStat('No match found with code '+code);return;}
   if(r.peers().some(p=>!p.sameTab&&p.presence&&p.presence.role==='guest')){r.leave();onStat('That match is already full');return;}
   NET={role:'guest',r,code,hp:host.peer,mid:null,sq:0,tk:null,shown:0,lastInp:'',msg:''};
-  r.presence({role:'guest',ti:onTeam,pk:onPick,inp:{},cel:celeChoice(),card:myCard()});onStat('Joined! Waiting for kickoff…');
+  r.presence({role:'guest',ti:onTeam,pk:onPick,inp:{},cel:celeChoice(),card:myCard(),lk:lookIds()});onStat('Joined! Waiting for kickoff…');
   NET.off=r.onPeers(ch=>{if(NET&&NET.role==='guest'&&ch.left.some(p=>p.peer===NET.hp))netOppLeft();});
 }
 function netOppLeft(){
@@ -3270,7 +3272,7 @@ function netOppLeft(){
   document.getElementById('again').hidden=true;setTimeout(()=>show('sOver'),600);
 }
 function netLeave(){
-  if(!NET)return;const n=NET;NET=null;ch.big=false;PWR=false;PBOX=[];CHAOS=false;CEV=[];METEORS=[];HOT=false;BB=false;QCB=[null,null];try{n.off&&n.off();}catch(e){}try{n.r.leave();}catch(e){}if(ROOMNS)ROOMNS.presence({og:null,inv:null}).catch(()=>{});
+  if(!NET)return;const n=NET;NET=null;RLOOK=[null,null];ch.big=false;PWR=false;PBOX=[];CHAOS=false;CEV=[];METEORS=[];HOT=false;BB=false;QCB=[null,null];try{n.off&&n.off();}catch(e){}try{n.r.leave();}catch(e){}if(ROOMNS)ROOMNS.presence({og:null,inv:null}).catch(()=>{});
   cpu=true;state='menu';msg='';
 }
 let netQuitT=0;function netQuitAsk(){if(state==='menu'||state==='over')return;if(Date.now()-netQuitT<2500){netLeave();show('sMain');return;}netQuitT=Date.now();NET.msg='press again to leave';setTimeout(()=>{if(NET)NET.msg='';},2500);}
@@ -3294,7 +3296,8 @@ function netFrame(){
 function netGuest(){
   const h=NET.r.peers().find(p=>p.peer===NET.hp),s=h&&h.presence&&h.presence.s;frameN++;TK.t++;
   if(!s||typeof s!=='object'||!Array.isArray(s.p)||!Array.isArray(s.b))return;
-  if(s.mid!==NET.mid){NET.mid=s.mid;netApplyMode(typeof s.md==='string'?s.md:'classic');teams=[okTeam(s.tm&&s.tm[0]),okTeam(s.tm&&s.tm[1])];pick=[okPick(s.pk&&s.pk[0]),okPick(s.pk&&s.pk[1])];len=okLen(s.ln);cpu=false;PARK=false;CROWD=1;
+  if(s.mid!==NET.mid){NET.mid=s.mid;try{const hp=NET.r.peers().find(p=>p.peer===NET.hp);RLOOK=[lookFrom(hp&&hp.presence&&hp.presence.lk),null];
+      if(NET.role==='spec'){const gp=NET.r.peers().find(p=>p.presence&&p.presence.role==='guest');RLOOK[1]=lookFrom(gp&&gp.presence&&gp.presence.lk);}}catch(e){}netApplyMode(typeof s.md==='string'?s.md:'classic');teams=[okTeam(s.tm&&s.tm[0]),okTeam(s.tm&&s.tm[1])];pick=[okPick(s.pk&&s.pk[0]),okPick(s.pk&&s.pk[1])];len=okLen(s.ln);cpu=false;PARK=false;CROWD=1;
     buildStadium();kickoff();resetStats();show(null);walk.info={lab:NET.role==='spec'?'Watching live':'Online match',venue:omName(s.md),anthem:false};NET.shown=0;NET.sq=Math.max(0,...(s.sq||[]).map(e=>e[0]||0));}
   const num=(v,d)=>typeof v==='number'&&isFinite(v)?v:d;
   NET.mode=typeof s.md==='string'?omKey(s.md):'classic';HOT=s.md==='hot';BB=s.md==='bb';FUSE=num(s.fz,HOTF);CHAOS=s.md==='chaos';CEV=Array.isArray(s.cv)?s.cv.slice(0,4).filter(v=>Array.isArray(v)&&CEVS.some(q=>q[0]===v[0])).map(v=>({k:v[0],t:num(v[1],0),n:300})):[];METEORS=Array.isArray(s.mt)?s.mt.slice(0,20).filter(Array.isArray).map(m=>({x:num(m[0],0),z:num(m[1],0),vx:0,vz:-9})):[];if(ball)ball.r=clamp(num(s.br,17),6,40);PWR=s.md==='pw'||s.md==='chaos';PBOX=Array.isArray(s.bx)?s.bx.slice(0,4).filter(b=>Array.isArray(b)&&PUS.some(q=>q[0]===b[2])).map(b=>({x:num(b[0],0),z:num(b[1],0),k:b[2],t:num(b[3],0)})):[];
@@ -4196,10 +4199,16 @@ const CATS=[['title','Titles'],['banner','Banners'],['boots','Boots'],['hair','H
 const owns=it=>it.price===0&&!it.unlock||PROF.owned[it.id]||(it.unlock&&(it.unlock.lvl?PROF.lvl>=it.unlock.lvl:ACHS[it.unlock.ach]));
 function eqItem(cat){const id=PROF.eq[cat],it=ITEMS.find(q=>q.id===id&&q.cat===cat);return it&&owns(it)?it:ITEMS.find(q=>q.cat===cat);}
 function eqv(cat){return eqItem(cat).v;}
-const BSK=()=>eqv('ball');const thm=()=>eqv('stad');
+let RLOOK=[null,null];
+// my equipped items as ids, sent to the other player online
+function lookIds(){const o={};for(const k of ['boots','hair','colour','acc','kit','ball']){const it=eqItem(k);if(it&&it.v)o[k]=it.id;}return o;}
+// turn the other player's ids back into looks, ignoring anything that isn't a real item
+function lookFrom(ids){if(!ids||typeof ids!=='object')return null;const o={};for(const k of ['boots','hair','colour','acc','kit','ball']){const it=typeof ids[k]==='string'&&ITEMS.find(i=>i.id===ids[k]&&i.cat===k);if(it)o[k]=it.v;}return o;}
+const BSK=()=>{if(NET&&NET.role!=='host'&&RLOOK[0]&&RLOOK[0].ball)return RLOOK[0].ball;return eqv('ball');};const thm=()=>eqv('stad');
 function lookOn(){return !TRAIN&&(cpu||NET)&&!(PENM&&false);}
 function myLook(i,st){
-  try{if(!lookOn()||i!==myIdx())return {};const o={},bt=eqv('boots'),hs=eqv('hair'),hc=eqv('colour'),acc=eqv('acc');
+  try{if(NET&&(NET.role==='spec'||i!==myIdx())){const r=RLOOK[i];if(!r)return {};const o={};if(r.boots)o.boot=r.boots;if(r.hair)o.hs=r.hair;if(r.colour)o.hair=r.colour;if(r.acc)o.acc=r.acc;return o;}
+  if(!lookOn()||i!==myIdx())return {};const o={},bt=eqv('boots'),hs=eqv('hair'),hc=eqv('colour'),acc=eqv('acc');
   const career=crOn&&cr&&st&&st.me;if(bt&&!career)o.boot=bt;if(hs&&!career)o.hs=hs;if(hc&&!career)o.hair=hc;if(acc)o.acc=acc;return o;}catch(e){return {};}
 }
 function drawAcc(a,hx,hy,hr,f){
