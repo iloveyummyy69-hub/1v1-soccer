@@ -279,6 +279,7 @@ html,body{height:100%;overflow:hidden}body{padding:0}
         <div class="orow">Walkouts<div class="seg" id="stWalk"><button data-v="1">Show</button><button data-v="0">Skip</button></div></div>
         <div class="orow">Menu background match<div class="seg" id="stDemo"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
         <div class="orow">Touch controls<div class="seg" id="stTouch"><button data-v="auto">Auto</button><button data-v="on">Always</button><button data-v="off">Off</button></div></div>
+        <div class="orow">Auto kick<div class="seg" id="stAK"><button data-v="touch">Touch only</button><button data-v="on">Always</button><button data-v="off">Off</button></div></div>
         <div class="orow">Touch style<div class="seg" id="stPStyle"><button data-v="joy">Joystick</button><button data-v="btn">Arrows</button></div></div>
         <div class="orow">Touch button size<input type="range" min="70" max="150" id="stPSize"></div>
         <div class="orow">Touch layout<div class="seg"><button id="stPMove">Move controls</button></div></div>
@@ -1559,7 +1560,7 @@ const BOARDS=[['GOAL TV','#e63946','#fff'],['KICKZ','#111','#ffe14d'],['SUPER SO
 
 /* ---------- sound ---------- */
 let ac=null,sound=true,noise=null,master=null,ambG=null,ambF=null,sfxBus=null,crowdBus=null,CB=false,DEMO=false;
-let SET={master:1,sfx:1,crowd:1,music:.6,track:'chill',ticker:true,zoom:true,demo:false,touch:'auto',pstyle:'joy',psize:1,padL:null,padR:null};try{SET=Object.assign(SET,JSON.parse(localStorage.getItem('v1s_set')||'{}')||{});}catch(e){}
+let SET={master:1,sfx:1,crowd:1,music:.6,track:'chill',ticker:true,zoom:true,demo:false,akick:'touch',touch:'auto',pstyle:'joy',psize:1,padL:null,padR:null};try{SET=Object.assign(SET,JSON.parse(localStorage.getItem('v1s_set')||'{}')||{});}catch(e){}
 function setSave(){try{localStorage.setItem('v1s_set',JSON.stringify(SET));}catch(e){}if(master)master.gain.value=.9*SET.master;if(sfxBus)sfxBus.gain.value=SET.sfx;if(crowdBus)crowdBus.gain.value=SET.crowd;}
 try{sound=localStorage.getItem('v1s_sound')!=='0';}catch(e){}
 function initAudio(){try{
@@ -1692,8 +1693,12 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{KEY[e.code]=0;});
 addEventListener('blur',()=>{for(const k in KEY)KEY[k]=0;if(state==='play'||state==='train')pause();});
+function akOn(){const m=SET.akick||'touch';if(m==='on')return true;if(m==='off'||SET.touch==='off')return false;return TOUCHED||SET.touch==='on'||matchMedia('(pointer:coarse)').matches;}
+function akHit(p){if(!p||p.kc>0||p.stun>0)return false;const b=ball,dir=p.i===0?1:-1;if(p.face!==dir)return false;const dx=b.x-p.x,dist=Math.hypot(dx,b.y-p.y),hz=p.z+p.hz;
+  return dist<p.hr+b.r+20&&b.z<hz+p.hr+b.r+10&&dx*p.face>-6;}
 function inp0(){const k=KEY,a=cpu;
-  return{l:k.KeyA||k.TL||(a&&k.ArrowLeft),r:k.KeyD||k.TR||(a&&k.ArrowRight),j:k.KeyW||k.TJ||k.TJU||(a&&k.ArrowUp),k:k.KeyS||k.TK||(a&&(k.ArrowDown||k.Space))};}
+  const o={l:k.KeyA||k.TL||(a&&k.ArrowLeft),r:k.KeyD||k.TR||(a&&k.ArrowRight),j:k.KeyW||k.TJ||k.TJU||(a&&k.ArrowUp),k:k.KeyS||k.TK||(a&&(k.ArrowDown||k.Space))};
+  if(!o.k&&(state==='play'||state==='train')&&akOn()&&akHit(P[0]))o.k=1;return o;}
 function inp1(){const k=KEY;return{l:k.ArrowLeft,r:k.ArrowRight,j:k.ArrowUp,k:k.ArrowDown||k.Enter||k.NumpadEnter};}
 let PADED=false,TOUCHED=false;
 function padApply(){const pd=document.getElementById('pad');if(!pd)return;pd.style.setProperty('--ps',SET.psize||1);
@@ -3380,7 +3385,7 @@ const r2=v=>Math.round(v*10)/10;
 function netFrame(){
   if(!NET)return;
   if(NET.role==='spec')return;
-  if(NET.role==='guest'){const k=KEY,i={l:!!(k.KeyA||k.ArrowLeft||k.TL),r:!!(k.KeyD||k.ArrowRight||k.TR),j:!!(k.KeyW||k.ArrowUp||k.TJ),k:!!(k.KeyS||k.ArrowDown||k.Space||k.TK)},js=JSON.stringify(i);
+  if(NET.role==='guest'){const k=KEY,i={l:!!(k.KeyA||k.ArrowLeft||k.TL),r:!!(k.KeyD||k.ArrowRight||k.TR),j:!!(k.KeyW||k.ArrowUp||k.TJ||k.TJU),k:!!(k.KeyS||k.ArrowDown||k.Space||k.TK||(state==='play'&&akOn()&&akHit(P[1])))},js=JSON.stringify(i);
     if(js!==NET.lastInp){NET.lastInp=js;NET.r.presence({inp:i}).catch(()=>{});}return;}
   if(!NET.gp||state==='menu'||(frameN&1))return;
   const sn={mid:NET.mid,tm:teams,pk:pick,ln:len,S:state,sc:score,el:Math.round(el*1000)/1000,h:half?1:0,is:inStop?1:0,ad:r2(added),bm:boardMin,ap:addPop,g:golden?1:0,m:msg,mt:msgT,ti:timer,wk:WK,kt:kickT,
@@ -3911,7 +3916,7 @@ const ps0=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAt
 function setSync(){
   [['stMaster','master'],['stSfx','sfx'],['stCrowd','crowd'],['stMusic','music']].forEach(([id,k])=>document.getElementById(id).value=Math.round(SET[k]*100));ps0('stTrack',['off','chill','upbeat','retro'].indexOf(SET.track));
   const ps=(id,v)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
-  ps('stTouch',SET.touch);ps('stPStyle',SET.pstyle);document.getElementById('stPSize').value=Math.round(SET.psize*100);
+  ps('stTouch',SET.touch);ps('stAK',SET.akick||'touch');ps('stPStyle',SET.pstyle);document.getElementById('stPSize').value=Math.round(SET.psize*100);
   ps('stTick',SET.ticker?1:0);ps('stDemo',SET.demo?1:0);ps('stZoom',SET.zoom?1:0);ps('stWalk',walkOn?1:0);ps('stRpl',autoSkip?1:0);
 }
 document.getElementById('setBtn').addEventListener('click',()=>{show('sSet');setSync();const b=document.getElementById('resetAll');b.textContent='Reset all data';b.classList.remove('arm');});
@@ -3924,7 +3929,7 @@ seg('stTrack',v=>{SET.track=['off','chill','upbeat','retro'][v];setSave();initAu
 document.getElementById('stSfx').addEventListener('change',()=>{initAudio();sfx.kick(10);});
 document.getElementById('stCrowd').addEventListener('change',()=>{initAudio();crowd(1.2,.15);});
 seg('stTick',v=>{SET.ticker=!!v;setSave();});
-document.querySelectorAll('#stTouch button,#stPStyle button').forEach(b=>b.addEventListener('click',()=>{const id=b.parentElement.id;if(id==='stTouch')SET.touch=b.dataset.v;else SET.pstyle=b.dataset.v;setSave();setSync();padApply();}));
+document.querySelectorAll('#stTouch button,#stPStyle button,#stAK button').forEach(b=>b.addEventListener('click',()=>{const id=b.parentElement.id;if(id==='stTouch')SET.touch=b.dataset.v;else if(id==='stAK')SET.akick=b.dataset.v;else SET.pstyle=b.dataset.v;setSave();setSync();padApply();}));
 document.getElementById('stPSize').addEventListener('input',e=>{SET.psize=+e.target.value/100;setSave();padApply();});
 document.getElementById('stPMove').addEventListener('click',()=>padEdit(true));seg('stDemo',v=>{SET.demo=!!v;setSave();kickoff();resetStats();});seg('stZoom',v=>{SET.zoom=!!v;setSave();});
 seg('stWalk',v=>{walkOn=!!v;try{localStorage.setItem('v1s_walk',v?'1':'0');}catch(e){}document.querySelectorAll('#wlk button').forEach(b=>b.setAttribute('aria-pressed',(+b.dataset.v===1)===walkOn));});
