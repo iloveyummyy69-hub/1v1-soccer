@@ -2378,11 +2378,10 @@ function drawP(p){
     c.restore();circ(hx,hy,hr,'rgba(0,0,0,0)',ol);
   }else{
     const top=['short','long','bun','pony','twin','curly','flat','quiff','bowl','mullet','dreads','emo','topknot','flame'].includes(t.hs)?.42:.2;
-    c.beginPath();c.arc(hx,hy,hr+1,Math.PI*(1+top*.5)-(f>0?.45:-.1)*0,Math.PI*(2-top*.5));
-    if(f>0){c.lineTo(hx+hr*.55,hy-hr*.45);c.quadraticCurveTo(hx,hy-hr*.25,hx-hr*.6,hy+hr*.15);c.arc(hx,hy,hr+1,Math.PI*.82,Math.PI*1.1);}
-    else{c.lineTo(hx+hr*.6,hy+hr*.15);c.quadraticCurveTo(hx,hy-hr*.25,hx-hr*.55,hy-hr*.45);}
-    c.closePath();c.fill();
-    if(f<0){c.beginPath();c.arc(hx,hy,hr+1,Math.PI*1.9,Math.PI*2.18);c.lineTo(hx+hr*.5,hy);c.closePath();c.fill();}
+    c.save();c.translate(hx,0);c.scale(f<0?-1:1,1);c.translate(-hx,0);
+    c.beginPath();c.arc(hx,hy,hr+1,Math.PI*(1+top*.5),Math.PI*(2-top*.5));
+    c.lineTo(hx+hr*.55,hy-hr*.45);c.quadraticCurveTo(hx,hy-hr*.25,hx-hr*.6,hy+hr*.15);c.arc(hx,hy,hr+1,Math.PI*.82,Math.PI*1.1);
+    c.closePath();c.fill();c.restore();
     if(t.hs==='bun'){c.beginPath();c.arc(hx-f*hr*.5,hy-hr*.95,hr*.3,0,7);c.fill();c.stroke();}
     if(t.hs==='bowl'){c.save();c.beginPath();c.arc(hx,hy,hr+1,0,7);c.clip();c.fillRect(hx-hr-2,hy-hr-2,hr*2+4,hr*.72);c.restore();c.beginPath();c.moveTo(hx-hr,hy-hr*.3);c.lineTo(hx+hr,hy-hr*.3);c.stroke();}
     if(t.hs==='mullet'){c.beginPath();c.ellipse(hx-f*hr*.72,hy+hr*.35,hr*.32,hr*.6,f*.2,0,7);c.fill();c.stroke();}
