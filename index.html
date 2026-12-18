@@ -1758,7 +1758,7 @@ addEventListener('keyup',e=>{KEY[e.code]=0;});
 addEventListener('blur',()=>{for(const k in KEY)KEY[k]=0;if(!NET&&(state==='play'||state==='train'))pause();});
 function akOn(){const m=SET.akick||'touch';if(m==='on')return true;if(m==='off'||SET.touch==='off')return false;return TOUCHED||SET.touch==='on'||matchMedia('(pointer:coarse)').matches;}
 function akHit(p){if(!p||p.kc>0||p.stun>0)return false;const b=ball,dir=p.i===0?1:-1;if(p.face!==dir)return false;const dx=b.x-p.x,dist=Math.hypot(dx,b.y-p.y),hz=p.z+p.hz;
-  return dist<p.hr+b.r+20&&b.z<hz+p.hr+b.r+10&&dx*p.face>-6;}
+  return dist<(p.fb?28:p.hr)+b.r+20&&b.z<hz+p.hr+b.r+10&&dx*p.face>-6;}
 function inp0(){const k=KEY,a=cpu;
   const o={l:k.KeyA||k.TL||(a&&k.ArrowLeft),r:k.KeyD||k.TR||(a&&k.ArrowRight),j:k.KeyW||k.TJ||k.TJU||(a&&k.ArrowUp),k:k.KeyS||k.TK||(a&&(k.ArrowDown||k.Space))};
   if(!o.k&&(state==='play'||state==='train')&&akOn()&&akHit(P[0]))o.k=1;return o;}
@@ -2173,9 +2173,13 @@ function stepP(p,inp){
   if(p.kc>0)p.kc--;if(p.ka>0)p.ka--;
   if(inp.k&&p.kc<=0){p.kc=16;p.ka=9;tryKick(p,inp);}
 }
+// body-mode hitbox: a capsule from the boots up to the shoulders (head is its own sphere)
+function bodySeg(p){if(!p.fb)return null;const top=Math.min(72,p.hz-p.hr*.6);return top>12?[p.z+9,p.z+top,14]:null;}
+function capsule(p,e){const s=bodySeg(p);if(!s)return;const b=ball,cz=Math.max(s[0],Math.min(s[1],b.z));sph(p.x+(p.ka&&b.z<s[0]+16?p.face*6:0),p.y,cz,s[2],p,e);}
 function sph(cx,cy,cz,R,p,e,head){
-  const b=ball,dx=b.x-cx,dy=b.y-cy,dz=b.z-cz,d=Math.hypot(dx,dy,dz),m=R+b.r;
-  if(d>=m||d===0)return;
+  const b=ball;let dx=b.x-cx,dy=b.y-cy,dz=b.z-cz,d=Math.hypot(dx,dy,dz);const m=R+b.r;
+  if(d>=m)return;
+  if(d<1e-3){dx=-(p.face||1)*.01;dy=0;dz=0;d=.01;}  // dead centre: push it back out the front
   if(lastTouch!==p.i)touch(p);lastTouch=p.i;
   const nx=dx/d,ny=dy/d,nz=dz/d;b.x=cx+nx*m;b.y=cy+ny*m;b.z=cz+nz*m;
   if(b.z<b.r){ // would be pushed into the ground: slide it out sideways instead
@@ -2187,7 +2191,7 @@ function sph(cx,cy,cz,R,p,e,head){
     if(head&&nz>.3&&dot<-1&&!(p.hdCd>0)){ST[p.i].headers++;p.hdCd=20;p.lastHead=frameN;say('header',{p:p.nick});}
     if(head&&nz>-.2){const push=p.face*(2+p.pw*.2)*p.hd*(p.z>0?1:.5);b.vx=b.vx*.5+push;}}  // headers go where you face
 }
-function overlaps(p){const b=ball;return p.hr+b.r-Math.hypot(b.x-p.x,b.z-(p.z+p.hz));}
+function overlaps(p){const b=ball,s=bodySeg(p);let o=p.hr+b.r-Math.hypot(b.x-p.x,b.z-(p.z+p.hz));if(s){const cz=Math.max(s[0],Math.min(s[1],b.z));o=Math.max(o,s[2]+b.r-Math.hypot(b.x-p.x,b.z-cz));}return o;}
 function squeezed(){let near=0,deep=0;for(const p of P){const o=overlaps(p);if(o>-1.5)near++;if(o>2)deep++;}return near>=2&&deep>=1;}
 function frame3(){ // posts, crossbars and (after a goal) the net
   const b=ball;
@@ -2212,9 +2216,9 @@ function stepBall(solo){
     b.x+=b.vx/S;b.y+=b.vy/S;b.z+=b.vz/S;
     if(b.z<b.r){b.z=b.r;if(b.vz<-1.4){b.vz=-b.vz*(cOn('bouncy')?.97:.74);b.vx*=.97;if(b.vz>3)sfx.bounce(b.vz);}else b.vz=0;}
     if(BB)bbFrame();else frame3();
-    if(!solo)for(let pass=0;pass<2;pass++)for(const p of P){sph(p.x,p.y,p.z+p.hz,p.hr,p,.65,1);if(p.fb){sph(p.x,p.y,p.z+60,15,p,.5);sph(p.x,p.y,p.z+38,14,p,.45);sph(p.x,p.y,p.z+22,10,p,.35);}sph(p.x+p.face*(p.ka?10:0),p.y,p.z+8,12,p,.3);}
+    if(!solo)for(let pass=0;pass<2;pass++)for(const p of P){sph(p.x,p.y,p.z+p.hz,p.hr,p,.65,1);if(p.fb)capsule(p,.45);sph(p.x+p.face*(p.ka?10:0),p.y,p.z+8,12,p,.3);}
   }
-  if(!solo&&squeezed()){let n=0;while(n++<60&&P.some(p=>overlaps(p)>0))b.z+=1.5;b.vz=Math.max(b.vz,5);}   // pinned between both players: squeeze it out over the top
+  if(!solo&&squeezed()){let n=0;while(n++<120&&P.some(p=>overlaps(p)>0))b.z+=1.5;b.vz=Math.max(b.vz,5);}   // pinned between both players: squeeze it out over the top
   if(b.z<=b.r+.5){b.vx*=.978;}else{b.vx*=.997;}
   const v=Math.hypot(b.vx,b.vy,b.vz);const vm=ch.sup?24:17;if(v>vm){b.vx*=vm/v;b.vy*=vm/v;b.vz*=vm/v;}
   b.y=MID;b.vy=0;
@@ -2230,8 +2234,10 @@ function separate(){
       for(let i=0;i<14;i++)parts.push({dy:(Math.random()-.5)*40,x:bot.x+(Math.random()-.5)*30,z:head,vx:(Math.random()-.5)*6,vz:2+Math.random()*5,a:0,va:.3,col:'#ffd93d',life:30});
     }
   }
-  const dx=e.x-a.x,d=Math.abs(dx),m=a.hr+e.hr-2;
-  if(d<m&&Math.abs(a.z-e.z)<a.hr+e.hr-10){const o=(m-d)/2*(dx>=0?1:(a.face>0?1:-1));a.x-=o;e.x+=o;
+  // each player is a box: as wide as their head (or body), from their boots to the top of their head
+  const ext=p=>[p.z,p.z+p.hz+p.hr,p.fb?Math.max(15,p.hr):p.hr-1],A=ext(a),E=ext(e);
+  const dx=e.x-a.x,d=Math.abs(dx),m=A[2]+E[2];
+  if(d<m&&((a.fb||e.fb)?A[0]<E[1]-8&&E[0]<A[1]-8:Math.abs(a.z-e.z)<a.hr+e.hr-10)){const o=(m-d)/2*(dx>=0?1:(a.face>0?1:-1));a.x-=o;e.x+=o;
     a.x=clamp(a.x,GL[0]-80,GL[1]+80);e.x=clamp(e.x,GL[0]-80,GL[1]+80);}
 }
 
