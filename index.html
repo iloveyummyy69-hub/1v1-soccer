@@ -232,7 +232,7 @@ html,body{height:100%;overflow:hidden}body{padding:0}
     </div>
 
     <div class="panel" id="sAcct" hidden>
-      <div class="lkhead"><h2>Players</h2><div class="lktabs" id="acTab"><button data-v="0" aria-pressed="true"><span>Account</span></button><button data-v="3" aria-pressed="false"><span>Friends</span><em id="acFrN"></em></button><button data-v="4" aria-pressed="false"><span>Clans</span></button><button data-v="1" aria-pressed="false"><span>Leaderboard</span></button><button data-v="2" aria-pressed="false"><span>Find player</span></button></div></div>
+      <div class="lkhead"><h2>Players</h2><div class="lktabs" id="acTab"><button data-v="0" aria-pressed="true"><span>Account</span></button><button data-v="3" aria-pressed="false"><span>Friends</span><em id="acFrN"></em></button><button data-v="4" aria-pressed="false"><span>Clans</span></button><button data-v="1" aria-pressed="false"><span>Leaderboard</span></button><button data-v="2" aria-pressed="false"><span>Find player</span></button><button data-v="5" aria-pressed="false" id="acAdmT" hidden><span>Admin</span></button></div></div>
       <div class="lockbody acbody" id="acBody"></div>
       <div class="foot"><button class="item" data-go="sMain">Back</button><span class="crsum" id="acSum"></span></div>
     </div>
@@ -1243,6 +1243,35 @@ kbd{display:inline-block;min-width:28px;padding:1px 7px;border-radius:6px;backgr
 #ov .dsbtn.buy .cn{width:calc(1.2*var(--u));height:calc(1.2*var(--u))}
 #ov .dsbtn.eq{background:rgba(255,255,255,.12);color:#fff}#ov .dsbtn.on{background:rgba(46,204,113,.15);color:#5be08f}
 @media (max-aspect-ratio:3/2){#ov .dsgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#ov .adm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:calc(1.2*var(--u));height:100%;min-height:0}
+#ov .admside{display:flex;flex-direction:column;gap:calc(.7*var(--u));min-height:0}
+#ov .admstats,#ov .admnums{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(.5*var(--u))}#ov .admnums{grid-template-columns:repeat(6,1fr)}
+#ov .admstats div,#ov .admnums div{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:calc(.8*var(--u));padding:calc(.4*var(--u)) calc(.7*var(--u))}
+#ov .admstats small,#ov .admnums small{display:block;color:#8aa3bf;font:800 calc(.95*var(--u)) Nunito,Arial,sans-serif;text-transform:uppercase}
+#ov .admstats b,#ov .admnums b{font:900 calc(1.6*var(--u)) Nunito,Arial,sans-serif;color:#fff}
+#ov #admS input,#ov .admrow input{width:100%;box-sizing:border-box;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:calc(.7*var(--u));color:#fff;padding:calc(.55*var(--u)) calc(.8*var(--u));font:700 calc(1.3*var(--u)) Nunito,Arial,sans-serif}
+#ov .admlist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:calc(.35*var(--u))}
+#ov .admlist button{position:relative;text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:calc(.8*var(--u));padding:calc(.5*var(--u)) calc(.8*var(--u));color:#fff;cursor:pointer}
+#ov .admlist button[aria-pressed="true"]{background:rgba(255,210,63,.14);border-color:#ffd23f}
+#ov .admlist b{display:block;font:900 calc(1.35*var(--u)) Nunito,Arial,sans-serif}#ov .admlist small{color:#8aa3bf;font:700 calc(1*var(--u)) Nunito,Arial,sans-serif}
+#ov .admlist em{position:absolute!important;top:calc(.5*var(--u));right:calc(.6*var(--u));font:900 calc(.9*var(--u)) Nunito,Arial,sans-serif;color:#fff;background:#e5484d;border-radius:99px;padding:0 calc(.5*var(--u));font-style:normal}
+#ov .admmain{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:calc(.8*var(--u))}
+#ov .admempty{margin:auto;max-width:calc(46*var(--u));text-align:center;color:#cfe0f2}#ov .admempty h3{color:#fff;font:900 calc(2.2*var(--u)) Nunito,Arial,sans-serif;margin:0 0 calc(.6*var(--u))}
+#ov .admhead{display:flex;flex-direction:column;gap:calc(.7*var(--u))}#ov .admhead h3{margin:0;color:#fff;font:900 calc(2.2*var(--u)) Nunito,Arial,sans-serif}#ov .admhead p{margin:calc(.2*var(--u)) 0 0;color:#9fb9d6;font:700 calc(1.15*var(--u)) Nunito,Arial,sans-serif}
+#ov .admban{color:#ff8a8a!important;font-weight:900!important}#ov .admtag{font:900 calc(1*var(--u)) Nunito,Arial,sans-serif;background:#ffd23f;color:#2a1800;border-radius:99px;padding:0 calc(.6*var(--u));vertical-align:middle}
+#ov .admgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(.7*var(--u))}
+#ov .admcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:calc(1*var(--u));padding:calc(.8*var(--u));display:flex;flex-direction:column;gap:calc(.5*var(--u))}
+#ov .admcard h4{margin:0;color:#ffe27a;font:900 calc(1.2*var(--u)) Nunito,Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em}
+#ov .admrow{display:flex;flex-wrap:wrap;gap:calc(.4*var(--u))}#ov .admrow input{flex:1;min-width:calc(8*var(--u));width:auto}
+#ov .admrow button{border:0;border-radius:calc(.7*var(--u));padding:calc(.5*var(--u)) calc(.9*var(--u));font:900 calc(1.15*var(--u)) Nunito,Arial,sans-serif;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+#ov .admrow button.go{background:#2ecc71;color:#06260f}#ov .admrow button.x{background:#e5484d}
+#ov .acgift{display:flex;justify-content:flex-end;margin-top:calc(.8*var(--u))}#ov .acgift .frb{font-size:calc(1.4*var(--u));padding:calc(.6*var(--u)) calc(1.4*var(--u))}
+#gcDlg{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(4,10,20,.6)}
+#gcDlg .gcbox{width:min(92vw,380px);background:#0f2238;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:18px;color:#fff;font-family:Nunito,Arial,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+#gcDlg h3{margin:0 0 6px;font-size:20px}#gcDlg p{margin:0 0 10px;color:#9fb9d6;font-weight:700}#gcDlg input{width:100%;box-sizing:border-box;font:800 18px Nunito,Arial,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff}
+#gcDlg .gcq{display:flex;gap:6px;margin:8px 0}#gcDlg .gcq button{flex:1;border:0;border-radius:8px;padding:6px;background:rgba(255,255,255,.1);color:#fff;font:800 13px Nunito,Arial,sans-serif;cursor:pointer}
+#gcDlg .acrow{display:flex;gap:8px;justify-content:flex-end}#gcDlg .item{font-size:16px;padding:8px 18px}
+#gcDlg .acstat{font-weight:800}#gcDlg .acstat.bad{color:#ff8a8a}
 /* smooth entrance for every panel */
 #ov .panel:not([hidden]):not(#sMain){animation:pin .38s cubic-bezier(.2,.9,.25,1.15)}
 @keyframes pin{from{opacity:0;transform:translate(-50%,-47%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -3504,7 +3533,8 @@ let acTab=0,acSort='w',acView=null,acMode='in',acMsg='';
 async function acctStart(){if(!HOSTED)return;acBtnSync();
   if(ACCT){try{const r=await rpc('v1s_load',{p_token:ACCT.t});if(r&&r.error==='signed_out'){acctDrop('Signed out. Sign in again.');return;}
       const local=localStorage.getItem('v1s_syncat');if(r&&r.at&&r.save&&Object.keys(r.save).length&&(!local||new Date(r.at)>new Date(local))){applySave(r.save,r.at);return;}
-      lastSaved='';saveAt=Date.now();acBtnSync();lobbyStart();weekReward();}catch(e){saveErr='Offline. Will retry.';acBtnSync();}}
+      ACCT.admin=!!(r&&r.admin);try{localStorage.setItem('v1s_acct',JSON.stringify(ACCT));}catch(e){}lastSaved='';saveAt=Date.now();acBtnSync();lobbyStart();weekReward();inboxPoll();}catch(e){saveErr='Offline. Will retry.';acBtnSync();}}
+  setInterval(inboxPoll,20000);
   setInterval(()=>cloudSave(),45000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')cloudSave();});
 }
 function lookSt(p){const fav=Number.isInteger(p.fav)&&p.fav>=0&&p.fav<NC?p.fav:0,st=Object.assign({},roster(fav)[0]),lk=p.look||{};
@@ -3516,7 +3546,7 @@ function profCard(u,p,since){const [fav,st]=lookSt(p||{}),m=num(p.m),w=num(p.w);
     '<div class="lkst acst">'+[['Matches',m],['Wins',w],['Win rate',m?Math.round(w/m*100)+'%':'–'],['Goals',num(p.g)],['Headers',num(p.hg)],['Long range',num(p.lg)],['Clean sheets',num(p.cs)],['Stomps',num(p.st)],['Best streak',num(p.best)],['Biggest win',p.big?'+'+num(p.big):'–'],['Shootouts won',num(p.pw)],['World Cups',num(p.wc)],['Achievements',num(p.ach)+' / '+ACH.length],['Items',num(p.items)],['Joined',since?new Date(since).toLocaleDateString():'–']].map(q=>'<div><small>'+q[0]+'</small><b>'+q[1]+'</b></div>').join('')+'</div></div>';}
 function fillProf(el,u,p){el.querySelector('.acu').textContent=(typeof p.ct==='string'?'['+p.ct+'] ':'')+u;{const bn=el.querySelector('.acban'),bv=typeof p.ban==='string'&&ITEMS.some(i=>i.cat==='banner'&&i.v===p.ban)?p.ban:'classic';drawBanner(bn.getContext('2d'),bn.width,bn.height,bv);const t=el.querySelector('.actit');t.textContent=typeof p.tit==='string'?p.tit:'';t.hidden=!p.tit;}const [fav,st]=lookSt(p||{});preview(el.querySelector('.acpv'),fav,st,1);el.querySelectorAll('canvas[data-fl]').forEach(cv=>drawFlag(cv.getContext('2d'),C[+cv.dataset.fl],0,0,30,19));}
 async function renderAcct(){
-  const b=document.getElementById('acBody');document.getElementById('acSum').textContent='';
+  tabSync();const b=document.getElementById('acBody');document.getElementById('acSum').textContent='';
   if(acTab===0){
     if(ACCT){b.innerHTML='<div class="acwrap"><div class="acbox"><h3>Signed in as <span class="acname"></span></h3><p>Your coins, items, career, achievements and stats save to the cloud automatically. Sign in on any device to carry on.</p>'+
       '<p class="acstat'+(saveErr?' bad':'')+'">'+(saveErr?esc(saveErr):saveAt?'Last saved '+new Date(saveAt).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Saving soon…')+'</p>'+
@@ -3537,7 +3567,7 @@ async function renderAcct(){
           if(!r||r.error){er.textContent=(r&&r.error)||'Something went wrong';er.className='acstat bad';btn.disabled=false;return;}
           ACCT={u:r.user,t:r.token};localStorage.setItem('v1s_acct',JSON.stringify(ACCT));lastSaved=JSON.stringify(collectSave());saveAt=Date.now();saveErr='';acBtnSync();renderAcct();lobbyStart();}
         else{const r=await rpc('v1s_signin',{p_user:u,p_pass:p});if(!r||r.error){er.textContent=(r&&r.error)||'Something went wrong';er.className='acstat bad';btn.disabled=false;return;}
-          ACCT={u:r.user,t:r.token};localStorage.setItem('v1s_acct',JSON.stringify(ACCT));
+          ACCT={u:r.user,t:r.token,admin:!!r.admin};localStorage.setItem('v1s_acct',JSON.stringify(ACCT));
           if(r.save&&Object.keys(r.save).length){er.textContent='Loading your save…';applySave(r.save,r.at);return;}
           await cloudSave(true);renderAcct();lobbyStart();weekReward();}}
       catch(err){er.textContent='Couldn\'t reach the server. Check your internet.';er.className='acstat bad';btn.disabled=false;}};
@@ -3557,17 +3587,98 @@ async function renderAcct(){
     box.innerHTML=list.map((r,i)=>lbRow(r,i,fmt(r.v))).join('');lbWire(box);return;}
   if(acTab===3){renderFriends(b);return;}
   if(acTab===4){renderClans(b);return;}
+  if(acTab===5){renderAdmin(b);return;}
   // find player
   b.innerHTML='<div class="acfind"><form id="acS"><input id="acQ" maxlength="16" placeholder="Type a username" spellcheck="false" autocomplete="off"><button class="item go2" type="submit">Search</button></form><div class="acres" id="acRes"></div><div id="acCard"></div></div>';
   const q=document.getElementById('acQ');q.addEventListener('keydown',e=>e.stopPropagation());
   const showP=async u=>{const el=document.getElementById('acCard');el.innerHTML='<p class="acstat">Loading…</p>';let r;try{r=await rpc('v1s_profile',{p_user:u});}catch(e){el.innerHTML='<p class="acstat bad">Couldn\'t load that player.</p>';return;}
-    if(!r||r.error){el.innerHTML='<p class="acstat bad">'+esc((r&&r.error)||'Not found')+'</p>';return;}el.innerHTML=profCard(r.u,r.p,r.since);fillProf(el,r.u,r.p);};
+    if(!r||r.error){el.innerHTML='<p class="acstat bad">'+esc((r&&r.error)||'Not found')+'</p>';return;}el.innerHTML=profCard(r.u,r.p,r.since)+(ACCT&&r.u.toLowerCase()!==ACCT.u.toLowerCase()?'<div class="acgift"><button class="frb go" id="acGift">🪙 Send coins to '+esc(r.u)+'</button></div>':'');fillProf(el,r.u,r.p);const gb=document.getElementById('acGift');if(gb)gb.onclick=()=>sendCoinsDlg(r.u);};
   document.getElementById('acS').onsubmit=async e=>{e.preventDefault();const v=q.value.trim();if(!v)return;const res=document.getElementById('acRes');res.innerHTML='';
     let l;try{l=await rpc('v1s_search',{p_q:v});}catch(err){res.innerHTML='<p class="acstat bad">Search failed.</p>';return;}
     if(!Array.isArray(l)||!l.length){res.innerHTML='<p class="acstat">No players start with that.</p>';document.getElementById('acCard').innerHTML='';return;}
     if(l.length===1){showP(l[0].u);return;}res.innerHTML=l.map(r=>'<button data-u="'+esc(r.u)+'">'+esc(r.u)+' <small>Lv '+num((r.p||{}).lvl)+'</small></button>').join('');
     res.querySelectorAll('[data-u]').forEach(x=>x.onclick=()=>{res.innerHTML='';showP(x.dataset.u);});};
   if(acView){q.value=acView;showP(acView);acView=null;}
+}
+
+/* ---------- gifts inbox: coins from friends and admin rewards ---------- */
+let inboxBusy=false;
+async function inboxPoll(){if(!HOSTED||!ACCT||inboxBusy)return;inboxBusy=true;
+  try{const r=await rpc('v1s_inbox',{p_token:ACCT.t});const L=r&&Array.isArray(r.list)?r.list:[];if(!L.length)return;
+    let seen=[];try{seen=JSON.parse(localStorage.getItem('v1s_gids')||'[]');}catch(e){}if(!Array.isArray(seen))seen=[];
+    const ids=[];
+    for(const g of L){const id=Number(g.id);if(!Number.isFinite(id))continue;ids.push(id);if(seen.includes(id))continue;seen.push(id);
+      const d=g.d&&typeof g.d==='object'?g.d:{},from=typeof g.f==='string'?g.f:'Someone';
+      if(g.k==='coins'){if(Number.isFinite(+d.set)){PROF.coins=Math.max(0,Math.floor(+d.set));toastMsg('Coins updated','Your coins were set to '+PROF.coins.toLocaleString(),'Admin');}
+        else{const n=Math.floor(+d.n)||0;PROF.coins=Math.max(0,PROF.coins+n);toastMsg(d.gift?'Gift from '+from:'Coins from '+from,(n>=0?'+':'')+n.toLocaleString()+' coins',d.gift?'Gift':'Admin');}}
+      else if(g.k==='lvl'){const l=Math.max(1,Math.min(999,Math.floor(+d.lvl)||1));PROF.lvl=l;PROF.xp=0;toastMsg('Level changed','You are now level '+l,'Admin');}
+      else if(g.k==='items'){let n=0;for(const it of ITEMS){if(d.all||(d.ex&&it.unlock&&it.unlock.daily)||(Array.isArray(d.ids)&&d.ids.includes(it.id))){if(!PROF.owned[it.id]){PROF.owned[it.id]=1;n++;}}}toastMsg('Items from '+from,n+' new item'+(n===1?'':'s')+' in your Locker','Admin');}
+      else if(g.k==='season'){spRoll();SEASON.xp=SP_TIERS*SP_XP;spSave();toastMsg('Season pass maxed','Claim your rewards in the Locker','Admin');}
+    }
+    try{localStorage.setItem('v1s_gids',JSON.stringify(seen.slice(-300)));}catch(e){}
+    profSave();try{if(!document.getElementById('sLock').hidden)renderLock();}catch(e){}
+    await rpc('v1s_inbox_ack',{p_token:ACCT.t,p_ids:ids});await cloudSave(true);
+  }catch(e){}finally{inboxBusy=false;}}
+
+/* ---------- send coins ---------- */
+function sendCoinsDlg(u){if(!ACCT)return;let d=document.getElementById('gcDlg');if(d)d.remove();d=document.createElement('div');d.id='gcDlg';
+  d.innerHTML='<div class="gcbox"><h3>Send coins to <span></span></h3><p>You have <b id="gcHave"></b> coins.</p><input id="gcN" type="number" min="1" max="1000000" step="1" placeholder="How many?" inputmode="numeric"><div class="gcq">'+[100,500,1000,5000].map(n=>'<button data-q="'+n+'">'+n.toLocaleString()+'</button>').join('')+'</div><p class="acstat" id="gcMsg"></p><div class="acrow"><button class="item" id="gcNo">Cancel</button><button class="item go2" id="gcGo">Send</button></div></div>';
+  document.body.appendChild(d);d.querySelector('h3 span').textContent=u;d.querySelector('#gcHave').textContent=PROF.coins.toLocaleString();
+  const inp=d.querySelector('#gcN'),msg=d.querySelector('#gcMsg'),go=d.querySelector('#gcGo');inp.addEventListener('keydown',e=>e.stopPropagation());inp.focus();
+  d.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.q;});
+  d.querySelector('#gcNo').onclick=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d)d.remove();});
+  go.onclick=async()=>{const n=Math.floor(+inp.value);if(!(n>=1)){msg.textContent='Type how many coins to send.';msg.className='acstat bad';return;}
+    if(n>PROF.coins){msg.textContent='You only have '+PROF.coins.toLocaleString()+' coins.';msg.className='acstat bad';return;}
+    go.disabled=true;msg.className='acstat';msg.textContent='Sending…';
+    try{await cloudSave(true);const r=await rpc('v1s_send_coins',{p_token:ACCT.t,p_to:u,p_amount:n});
+      if(!r||r.error){msg.textContent=(r&&r.error)||'Something went wrong';msg.className='acstat bad';go.disabled=false;return;}
+      PROF.coins=Math.max(0,PROF.coins-n);profSave();await cloudSave(true);sfx.up();
+      msg.textContent='Sent '+n.toLocaleString()+' coins to '+r.to+'!';msg.className='acstat';go.hidden=true;d.querySelector('#gcNo').textContent='Done';d.querySelector('#gcHave').textContent=PROF.coins.toLocaleString();}
+    catch(e){msg.textContent='Couldn\'t reach the server.';msg.className='acstat bad';go.disabled=false;}};}
+
+/* ---------- admin panel (server checks the account is an admin) ---------- */
+let admQ='',admSel=null,admMsg='',admList=null,admStats=null;
+async function admLoad(){const r=await rpc('v1s_admin_players',{p_token:ACCT.t,p_q:admQ});if(!r||r.error){admList=[];return r&&r.error;}admList=Array.isArray(r.list)?r.list:[];admStats=r;return null;}
+async function renderAdmin(b){if(!ACCT||!ACCT.admin){acTab=0;renderAcct();return;}
+  b.innerHTML='<p class="acstat">Loading…</p>';const err=await admLoad();if(acTab!==5)return;if(err){b.innerHTML='<p class="acstat bad">'+(err==='not_admin'?'This account isn\'t an admin.':esc(err))+'</p>';return;}
+  const S=admStats||{},sel=admList.find(p=>admSel&&p.u.toLowerCase()===admSel.toLowerCase())||null,ago=t=>{if(!t)return '–';const m=(Date.now()-new Date(t))/60000;return m<2?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';};
+  b.innerHTML='<div class="adm"><div class="admside"><div class="admstats"><div><small>Accounts</small><b>'+num(S.total)+'</b></div><div><small>Active today</small><b>'+num(S.active)+'</b></div><div><small>Banned</small><b>'+num(S.banned)+'</b></div></div>'+
+    '<form id="admS"><input id="admQ" placeholder="Search players" maxlength="16" spellcheck="false" autocomplete="off"></form><div class="admlist">'+
+    (admList.length?admList.map(p=>'<button data-au="'+esc(p.u)+'" aria-pressed="'+(sel===p)+'"><b>'+(p.admin?'★ ':'')+esc(p.u)+'</b><small>Lv '+num(p.lvl)+' · '+num(p.coins).toLocaleString()+' coins · '+ago(p.seen)+'</small>'+(p.ban?'<em>Banned</em>':'')+'</button>').join(''):'<p class="acstat">No players found.</p>')+'</div></div><div class="admmain" id="admMain"></div></div>';
+  const q=document.getElementById('admQ');q.value=admQ;q.addEventListener('keydown',e=>e.stopPropagation());
+  document.getElementById('admS').onsubmit=e=>{e.preventDefault();admQ=q.value.trim();renderAcct();};
+  b.querySelectorAll('[data-au]').forEach(x=>x.onclick=()=>{admSel=x.dataset.au;admMsg='';renderAcct();});
+  const m=document.getElementById('admMain');
+  if(!sel){m.innerHTML='<div class="admempty"><h3>Admin panel</h3><p>Pick a player on the left to give them coins, items or levels, ban them, rename them, reset their password or delete their account.</p><p class="acnote">Gifts arrive within about 20 seconds if they\'re playing, or the next time they open the game.</p></div>';return;}
+  const p=sel,banTxt=p.ban?(new Date(p.ban).getFullYear()>2100?'Banned forever':'Banned until '+new Date(p.ban).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(p.why?' · '+esc(p.why):''):'';
+  m.innerHTML='<div class="admhead"><div><h3>'+(p.clan?'['+esc(p.clan)+'] ':'')+esc(p.u)+(p.admin?' <span class="admtag">Admin</span>':'')+'</h3><p>Joined '+new Date(p.since).toLocaleDateString()+' · last saved '+ago(p.seen)+(p.pend?' · '+p.pend+' gift'+(p.pend>1?'s':'')+' waiting':'')+'</p>'+(banTxt?'<p class="admban">'+banTxt+'</p>':'')+'</div>'+
+    '<div class="admnums"><div><small>Level</small><b>'+num(p.lvl)+'</b></div><div><small>Coins</small><b>'+num(p.coins).toLocaleString()+'</b></div><div><small>Wins</small><b>'+num(p.w)+'</b></div><div><small>Matches</small><b>'+num(p.m)+'</b></div><div><small>Goals</small><b>'+num(p.g)+'</b></div><div><small>Items</small><b>'+num(p.items)+'</b></div></div></div>'+
+    '<p class="acstat'+(admMsg.startsWith('!')?' bad':'')+'" id="admMsg">'+esc(admMsg.replace(/^!/,''))+'</p>'+
+    '<div class="admgrid">'+
+    '<div class="admcard"><h4>Coins</h4><div class="admrow"><input id="aCoins" type="number" placeholder="Amount" min="1"><button data-a="give">Give</button><button data-a="take">Take</button></div><div class="admrow"><button data-a="zero">Set to 0</button></div></div>'+
+    '<div class="admcard"><h4>Level</h4><div class="admrow"><input id="aLvl" type="number" placeholder="Level" min="1" max="999"><button data-a="lvl">Set level</button></div></div>'+
+    '<div class="admcard"><h4>Items</h4><div class="admrow"><button data-a="all">Give every item</button><button data-a="ex">Give all Daily Shop items</button><button data-a="season">Max season pass</button></div></div>'+
+    (p.admin?'':'<div class="admcard"><h4>Ban</h4><div class="admrow"><input id="aWhy" placeholder="Reason (optional)" maxlength="120"></div><div class="admrow">'+(p.ban?'<button data-a="unban" class="go">Unban</button>':'')+'<button data-a="b1">1 hour</button><button data-a="b24">1 day</button><button data-a="b168">7 days</button><button data-a="bF" class="x">Forever</button></div></div>')+
+    '<div class="admcard"><h4>Rename</h4><div class="admrow"><input id="aName" placeholder="New username" maxlength="16"><button data-a="ren">Rename</button></div></div>'+
+    '<div class="admcard"><h4>Password</h4><div class="admrow"><input id="aPass" placeholder="New password (6+)" maxlength="72"><button data-a="pw">Set password</button></div></div>'+
+    (p.admin?'':'<div class="admcard"><h4>Delete account</h4><div class="admrow"><button data-a="del" class="x">Delete '+esc(p.u)+'</button></div></div>')+
+    '</div>';
+  m.querySelectorAll('input').forEach(x=>x.addEventListener('keydown',e=>e.stopPropagation()));
+  const val=id=>document.getElementById(id).value.trim();
+  m.querySelectorAll('[data-a]').forEach(x=>x.onclick=async()=>{const a=x.dataset.a;let r,ok='';
+    try{
+      if(a==='give'||a==='take'){const n=Math.floor(+val('aCoins'));if(!(n>0)){admMsg='!Type an amount first.';return renderAcct();}r=await rpc('v1s_admin_grant',{p_token:ACCT.t,p_user:p.u,p_kind:'coins',p_data:{n:a==='take'?-n:n}});ok=(a==='take'?'Taking ':'Sending ')+n.toLocaleString()+' coins '+(a==='take'?'from ':'to ')+p.u+'.';}
+      else if(a==='zero'){r=await rpc('v1s_admin_grant',{p_token:ACCT.t,p_user:p.u,p_kind:'coins',p_data:{set:0}});ok='Setting '+p.u+'\'s coins to 0.';}
+      else if(a==='lvl'){const l=Math.floor(+val('aLvl'));if(!(l>=1&&l<=999)){admMsg='!Type a level from 1 to 999.';return renderAcct();}r=await rpc('v1s_admin_grant',{p_token:ACCT.t,p_user:p.u,p_kind:'lvl',p_data:{lvl:l}});ok='Setting '+p.u+' to level '+l+'.';}
+      else if(a==='all'||a==='ex'){r=await rpc('v1s_admin_grant',{p_token:ACCT.t,p_user:p.u,p_kind:'items',p_data:a==='all'?{all:true}:{ex:true}});ok='Sending '+(a==='all'?'every item':'all Daily Shop items')+' to '+p.u+'.';}
+      else if(a==='season'){r=await rpc('v1s_admin_grant',{p_token:ACCT.t,p_user:p.u,p_kind:'season',p_data:{}});ok='Maxing '+p.u+'\'s season pass.';}
+      else if(a==='unban'){r=await rpc('v1s_admin_ban',{p_token:ACCT.t,p_user:p.u,p_hours:0,p_reason:null});ok=p.u+' is unbanned.';}
+      else if(a[0]==='b'){const h=a==='bF'?876000:+a.slice(1);if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Tap again to ban';return;}r=await rpc('v1s_admin_ban',{p_token:ACCT.t,p_user:p.u,p_hours:h,p_reason:val('aWhy')});ok=p.u+' is banned '+({b1:'for 1 hour',b24:'for 1 day',b168:'for 7 days',bF:'forever'})[a]+'. They\'ve been signed out.';}
+      else if(a==='ren'){const nn=val('aName');r=await rpc('v1s_admin_rename',{p_token:ACCT.t,p_user:p.u,p_new:nn});if(r&&r.ok){ok=p.u+' is now '+r.u+'.';admSel=r.u;}}
+      else if(a==='pw'){r=await rpc('v1s_admin_password',{p_token:ACCT.t,p_user:p.u,p_pass:val('aPass')});ok='Password changed. '+p.u+' has been signed out and must use the new one.';}
+      else if(a==='del'){if(x.dataset.sure!=='2'){x.dataset.sure=x.dataset.sure?'2':'1';x.textContent=x.dataset.sure==='1'?'Are you sure?':'Tap once more to delete forever';return;}r=await rpc('v1s_admin_delete',{p_token:ACCT.t,p_user:p.u});ok=p.u+' was deleted.';admSel=null;}
+    }catch(e){r={error:'Couldn\'t reach the server.'};}
+    admMsg=r&&r.ok?(ok+(['give','take','zero','lvl','all','ex','season'].includes(a)?' It arrives next time they\'re online.':'')):'!'+((r&&r.error)||'Something went wrong');renderAcct();});
 }
 
 let acPeriod=0,acWk='w',FR=[],frMsg='',invSeen={};
@@ -3593,9 +3704,10 @@ async function renderFriends(b){
   let h='';
   if(inc.length)h+='<h4>Friend requests</h4>'+inc.map(f=>row(f,'<button class="frb go" data-fa="'+esc(f.u)+'">Accept</button><button class="frb" data-fd="'+esc(f.u)+'">Decline</button>')).join('');
   h+='<h4>Friends <em>'+fr.length+'</em></h4>'+(fr.length?fr.map(f=>{const lp=lobbyPeerOf(f.u),st=lp&&lp.presence.st,code=lp&&typeof lp.presence.code==='string'&&/^[A-Z]{4}$/.test(lp.presence.code)?lp.presence.code:null;
-      return row(f,(lp&&st!=='playing'&&st!=='watching'?'<button class="frb go" data-fi="'+esc(f.u)+'">Invite</button>':'')+(code&&st==='playing'?'<button class="frb" data-fw="'+code+'">Watch</button>':'')+'<button class="frb" data-fp="'+esc(f.u)+'">Profile</button><button class="frb x" data-fd="'+esc(f.u)+'" title="Remove friend">×</button>');}).join(''):'<p class="acstat">No friends yet. Add someone by their username.</p>');
+      return row(f,(lp&&st!=='playing'&&st!=='watching'?'<button class="frb go" data-fi="'+esc(f.u)+'">Invite</button>':'')+(code&&st==='playing'?'<button class="frb" data-fw="'+code+'">Watch</button>':'')+'<button class="frb" data-fc="'+esc(f.u)+'">Send coins</button><button class="frb" data-fp="'+esc(f.u)+'">Profile</button><button class="frb x" data-fd="'+esc(f.u)+'" title="Remove friend">×</button>');}).join(''):'<p class="acstat">No friends yet. Add someone by their username.</p>');
   if(out.length)h+='<h4>Sent requests</h4>'+out.map(f=>row(f,'<span class="frpend">Pending</span><button class="frb x" data-fd="'+esc(f.u)+'" title="Cancel">×</button>')).join('');
   box.innerHTML=h;box.querySelectorAll('canvas[data-fl]').forEach(cv=>drawFlag(cv.getContext('2d'),C[+cv.dataset.fl],0,0,30,19));
+  box.querySelectorAll('[data-fc]').forEach(x=>x.onclick=()=>sendCoinsDlg(x.dataset.fc));
   box.querySelectorAll('[data-fa]').forEach(x=>x.onclick=async()=>{try{await rpc('v1s_friend_answer',{p_token:ACCT.t,p_user:x.dataset.fa,p_accept:true});}catch(e){}renderAcct();});
   box.querySelectorAll('[data-fd]').forEach(x=>x.onclick=async()=>{if(x.classList.contains('x')&&!x.dataset.sure){x.dataset.sure=1;x.textContent='Sure?';return;}try{await rpc('v1s_friend_answer',{p_token:ACCT.t,p_user:x.dataset.fd,p_accept:false});}catch(e){}renderAcct();});
   box.querySelectorAll('[data-fp]').forEach(x=>x.onclick=()=>{acView=x.dataset.fp;acTab=2;tabSync();renderAcct();});
@@ -3641,7 +3753,7 @@ async function renderClans(b){
   b.querySelectorAll('canvas[data-fl]').forEach(cv=>drawFlag(cv.getContext('2d'),C[+cv.dataset.fl],0,0,30,19));
   b.querySelectorAll('[data-fp]').forEach(x=>x.onclick=()=>{acView=x.dataset.fp;acTab=2;tabSync();renderAcct();});
 }
-function tabSync(){document.querySelectorAll('#acTab button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===acTab));}
+function tabSync(){const at=document.getElementById('acAdmT');if(at)at.hidden=!(ACCT&&ACCT.admin);if(acTab===5&&!(ACCT&&ACCT.admin))acTab=0;document.querySelectorAll('#acTab button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===acTab));}
 seg('acTab',v=>{acTab=v;renderAcct();});
 document.getElementById('acBtn').addEventListener('click',()=>{acTab=0;tabSync();show('sAcct');renderAcct();});
 acBtnSync();setTimeout(acctStart,300);
