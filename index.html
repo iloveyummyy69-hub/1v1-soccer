@@ -846,7 +846,6 @@ html,body{height:100%;overflow:hidden}body{padding:0}
   <button id="qcBtn" aria-label="Quick chat" title="Quick chat (keys 1-8)"><svg viewBox="0 0 24 24"><path d="M4 4h16v11H9l-5 4z" fill="currentColor"/></svg></button><div id="qcBar" hidden></div><div id="invBar" hidden></div>
   <button id="pb" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></svg></button>
   <div id="toast" aria-live="polite"></div>
-  <div id="wipe" aria-hidden="true"><i></i><i></i></div>
   <button id="sndb" aria-label="Sound" aria-pressed="true"></button>
   <button id="fs" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
@@ -3294,7 +3293,7 @@ document.addEventListener('pointerdown',e=>{if(RMQ.matches)return;const b=e.targ
   mk('rg','left:'+x+'px;top:'+y+'px;--c:'+col);
   for(let i=0;i<9;i++){const a=i/9*Math.PI*2+Math.random()*.5,dd=26+Math.random()*30;mk('sp','left:'+x+'px;top:'+y+'px;--c:'+(i%3?col:'#ffffff')+';--dx:'+(Math.cos(a)*dd).toFixed(0)+'px;--dy:'+(Math.sin(a)*dd).toFixed(0)+'px');}},{passive:true});
 function show(id){
-  const wasOpen=!ov.hidden&&!!lastPanel;if(id&&id!==lastPanel){if(wasOpen)wipeFx();requestAnimationFrame(()=>animIn(id));}lastPanel=id||null;
+  if(id&&id!==lastPanel)requestAnimationFrame(()=>animIn(id));lastPanel=id||null;
   setTimeout(()=>{try{fsSync();}catch(e){}},0);setTimeout(()=>{try{toastReflow(!!id);}catch(e){}},0);
   if(id==='sMain'){setTimeout(pchipSync,0);setTimeout(()=>{try{if(!document.getElementById('sMain').hidden)loginCheck();}catch(e){}},900);}
   try{if(id==='sGM')gmpvStart();else gmpvStop();}catch(e){}
