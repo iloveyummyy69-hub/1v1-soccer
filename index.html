@@ -2609,6 +2609,26 @@ const RGB3={};
 function rgb3(col){if(RGB3[col])return RGB3[col];c.save();c.fillStyle='#000';c.fillStyle=col;const s=c.fillStyle;c.restore();let v=[128,128,128];
   if(s[0]==='#')v=[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];else{const m=s.match(/[\d.]+/g);if(m)v=[+m[0],+m[1],+m[2]];}if(String(col).startsWith('hsl'))return v;return RGB3[col]=v;}
 const L3=(()=>{const v=[-.45,.78,.55],n=Math.hypot(...v);return v.map(x=>x/n);})();
+// WebGL renderer for the 3D body: smooth per-pixel lighting and a depth buffer (falls back to the canvas painter)
+let GL3=null;
+function gl3(){if(GL3&&GL3.g.isContextLost())GL3=false;if(GL3!==null)return GL3;GL3=false;try{
+  const cv=document.createElement('canvas');cv.width=cv.height=256;const g=cv.getContext('webgl',{antialias:true,premultipliedAlpha:true,alpha:true,depth:true,preserveDrawingBuffer:true});if(!g)return false;
+  const sh=(ty,src)=>{const o=g.createShader(ty);g.shaderSource(o,src);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))throw new Error(g.getShaderInfoLog(o));return o;};
+  const pg=g.createProgram();
+  g.attachShader(pg,sh(g.VERTEX_SHADER,'attribute vec3 aP;attribute vec3 aN;attribute vec3 aC;uniform vec4 uA;uniform vec4 uB;varying vec3 vN;varying vec3 vC;void main(){float D=aP.z*uA.x+aP.y*uA.y;float k=560.0/(560.0-D);float px=uB.x+aP.x*uA.z*k;float py=uB.y-(aP.y*uA.x-aP.z*uA.y)*uA.z*k;gl_Position=vec4(px/uB.z*2.0-1.0,1.0-py/uB.w*2.0,-D/400.0,1.0);vN=aN;vC=aC;}'));
+  g.attachShader(pg,sh(g.FRAGMENT_SHADER,'precision mediump float;varying vec3 vN;varying vec3 vC;uniform vec3 uL;uniform vec2 uV;void main(){vec3 n=normalize(vN);vec3 V=normalize(vec3(0.0,uV.y,uV.x));float lam=max(dot(n,uL),0.0);float nv=max(dot(n,V),0.0);vec3 h=normalize(uL+V);float spc=pow(max(dot(n,h),0.0),30.0)*0.2;float rim=pow(1.0-nv,2.5)*0.22;vec3 col=vC*(0.4+0.62*lam+rim)+vec3(spc);gl_FragColor=vec4(min(col,vec3(1.0)),1.0);}'));
+  g.linkProgram(pg);if(!g.getProgramParameter(pg,g.LINK_STATUS))throw new Error('link');
+  GL3={cv,g,pg,buf:g.createBuffer(),aP:g.getAttribLocation(pg,'aP'),aN:g.getAttribLocation(pg,'aN'),aC:g.getAttribLocation(pg,'aC'),uA:g.getUniformLocation(pg,'uA'),uB:g.getUniformLocation(pg,'uB'),uL:g.getUniformLocation(pg,'uL'),uV:g.getUniformLocation(pg,'uV')};
+}catch(e){GL3=false;}return GL3;}
+function gl3Draw(T,left,top,w,h,ox,oy,cp,sp,S){const G=gl3();if(!G)return false;const g=G.g,M=c.getTransform(),sc=Math.min(3,Math.max(1,Math.hypot(M.a,M.b))),cw=Math.min(1024,Math.ceil(w*sc)),ch=Math.min(1024,Math.ceil(h*sc));
+  if(G.cv.width<cw||G.cv.height<ch){G.cv.width=Math.max(G.cv.width,cw);G.cv.height=Math.max(G.cv.height,ch);}
+  const H=G.cv.height;g.viewport(0,0,cw,ch);g.disable(g.SCISSOR_TEST);g.clearColor(0,0,0,0);g.clearDepth(1);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
+  g.useProgram(G.pg);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.disable(g.CULL_FACE);
+  g.bindBuffer(g.ARRAY_BUFFER,G.buf);g.bufferData(g.ARRAY_BUFFER,T,g.STREAM_DRAW);
+  for(const[a,o]of[[G.aP,0],[G.aN,12],[G.aC,24]]){g.enableVertexAttribArray(a);g.vertexAttribPointer(a,3,g.FLOAT,false,36,o);}
+  g.uniform4f(G.uA,cp,sp,S,0);g.uniform4f(G.uB,ox,oy,w,h);g.uniform3f(G.uL,L3[0],L3[1],L3[2]);g.uniform2f(G.uV,cp,sp);
+  g.drawArrays(g.TRIANGLES,0,T.length/9);
+  c.drawImage(G.cv,0,H-ch,cw,ch,left,top,w,h);return true;}
 function draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts){
   const tg=f>0?.72:Math.PI-.72;
   if(p.y3==null||p.pv||Math.abs(p.y3-tg)>4)p.y3=tg;else p.y3+=(tg-p.y3)*.2;
@@ -2616,34 +2636,44 @@ function draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts){
   const W=(x,y,z)=>[x*cy-z*sw,y,x*sw+z*cy];                      // local -> world
   const D=q=>q[2]*cp+q[1]*sp;                                     // depth toward camera
   const PJ=q=>{const k=560/(560-D(q));return[sx+q[0]*S*k,sy-(q[1]*cp-q[2]*sp)*S*k];};
-  const parts=[];let cur=null;
+  const parts=[],GQ=!!gl3()&&!draw3DBody.flat,Q=GQ?2:1;let cur=null,TB=draw3DBody.tb||(draw3DBody.tb=new Float32Array(1<<17)),TN=0;
+  const put=(q,m,r0,g0,b0)=>{if(TN+9>TB.length){const nb=new Float32Array(TB.length*2);nb.set(TB);TB=draw3DBody.tb=nb;}
+    TB[TN++]=q[0]*cy-q[2]*sw;TB[TN++]=q[1];TB[TN++]=q[0]*sw+q[2]*cy;TB[TN++]=m[0]*cy-m[2]*sw;TB[TN++]=m[1];TB[TN++]=m[0]*sw+m[2]*cy;TB[TN++]=r0;TB[TN++]=g0;TB[TN++]=b0;};
   const part=(cen,bias)=>{cur={d:D(W(...cen))+(bias||0),f:[]};parts.push(cur);};
-  const face=(pts,n,col,dk)=>{const w=W(...n),nd=w[2]*cp+w[1]*sp;if(nd<-.03)return;
+  const face=(pts,n,col,vn)=>{const w=W(...n),nd=w[2]*cp+w[1]*sp;if(nd<(GQ?-.2:-.03))return;
+    if(GQ){const cc=rgb3(col),r0=cc[0]/255,g0=cc[1]/255,b0=cc[2]/255,N=i=>vn?vn[i]:n;
+      for(let i=1;i<pts.length-1;i++){put(pts[0],N(0),r0,g0,b0);put(pts[i],N(i),r0,g0,b0);put(pts[i+1],N(i+1),r0,g0,b0);}return;}
+    const dk=1;
     const ws=pts.map(q=>W(...q));let lam=w[0]*L3[0]+w[1]*L3[1]+w[2]*L3[2];lam=Math.max(0,lam);
     const rim=Math.max(0,1-nd)*.12,k=(.36+.66*lam+rim)*(dk||1),cc=rgb3(col);
     const fc='rgb('+Math.min(255,cc[0]*k|0)+','+Math.min(255,cc[1]*k|0)+','+Math.min(255,cc[2]*k|0)+')';
     let dd=0;ws.forEach(q=>dd+=D(q));cur.f.push([ws.map(PJ),dd/ws.length,fc]);};
   const norm=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
   // ellipsoid; keep(n) can drop faces (used for hair caps)
-  const ell=(cx,cy0,cz,rx,ry,rz,col,nu,nv,keep)=>{nu=nu||10;nv=nv||7;part([cx,cy0,cz]);
-    const pt=(i,j)=>{const a=i/nu*Math.PI*2,b=j/nv*Math.PI-Math.PI/2;return[cx+Math.cos(b)*Math.cos(a)*rx,cy0+Math.sin(b)*ry,cz+Math.cos(b)*Math.sin(a)*rz];};
+  const ell=(cx,cy0,cz,rx,ry,rz,col,nu,nv,keep)=>{const q=Q>1&&Math.max(rx,ry,rz)>6?Q:1;nu=(nu||10)*q;nv=(nv||7)*q;part([cx,cy0,cz]);
+    const GP=[],GN=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const a=i/nu*Math.PI*2,b=j/nv*Math.PI-Math.PI/2,cb=Math.cos(b),sb=Math.sin(b),ca=Math.cos(a),sa=Math.sin(a);
+      GP.push([cx+cb*ca*rx,cy0+sb*ry,cz+cb*sa*rz]);GN.push(norm([cb*ca/rx,sb/ry,cb*sa/rz]));}
+    const vN=(i,j)=>GN[i*(nv+1)+j];
+    const pt=(i,j)=>GP[i*(nv+1)+j];
     for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=(i+.5)/nu*Math.PI*2,b=(j+.5)/nv*Math.PI-Math.PI/2,n=norm([Math.cos(b)*Math.cos(a)/rx,Math.sin(b)/ry,Math.cos(b)*Math.sin(a)/rz]);
-      if(keep&&!keep(n))continue;face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],n,col);}};
+      if(keep&&!keep(n))continue;face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],n,col,GQ&&[vN(i,j),vN(i+1,j),vN(i+1,j+1),vN(i,j+1)]);}};
   const sph=(q,r,col,nu,nv)=>ell(q[0],q[1],q[2],r,r,r,col,nu||8,nv||5);
   // tube (cone if r2 is small) between local points A and B
-  const tube=(A,B,r1,r2,col,n)=>{n=n||8;const d=norm([B[0]-A[0],B[1]-A[1],B[2]-A[2]]);let e1=Math.abs(d[2])<.9?[d[1],-d[0],0]:[0,d[2],-d[1]];e1=norm(e1);
+  const tube=(A,B,r1,r2,col,n)=>{n=Math.round((n||8)*(Q>1?1.5:1));const d=norm([B[0]-A[0],B[1]-A[1],B[2]-A[2]]);let e1=Math.abs(d[2])<.9?[d[1],-d[0],0]:[0,d[2],-d[1]];e1=norm(e1);
     const e2=[d[1]*e1[2]-d[2]*e1[1],d[2]*e1[0]-d[0]*e1[2],d[0]*e1[1]-d[1]*e1[0]];part([(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2]);
     const ring=(Q,r,i)=>{const a=i/n*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);return[Q[0]+(e1[0]*ca+e2[0]*sa)*r,Q[1]+(e1[1]*ca+e2[1]*sa)*r,Q[2]+(e1[2]*ca+e2[2]*sa)*r];};
     const L=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2])||1,sl=(r1-r2)/L;
     for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),nn=norm([e1[0]*ca+e2[0]*sa+d[0]*sl,e1[1]*ca+e2[1]*sa+d[1]*sl,e1[2]*ca+e2[2]*sa+d[2]*sl]);
-      face([ring(A,r1,i),ring(A,r1,i+1),ring(B,r2,i+1),ring(B,r2,i)],nn,col);}};
+      const rn=j=>{const a=j/n*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);return norm([e1[0]*ca+e2[0]*sa+d[0]*sl,e1[1]*ca+e2[1]*sa+d[1]*sl,e1[2]*ca+e2[2]*sa+d[2]*sl]);};
+      face([ring(A,r1,i),ring(A,r1,i+1),ring(B,r2,i+1),ring(B,r2,i)],nn,col,GQ&&[rn(i),rn(i+1),rn(i+1),rn(i)]);}};
   // lathed shape around the vertical axis: rings [[y,rx,rz],...]
-  const lathe=(R,col,n,stripe)=>{n=n||14;part([0,(R[0][0]+R[R.length-1][0])/2,0]);
+  const lathe=(R,col,n,stripe)=>{n=(n||14)*Q;part([0,(R[0][0]+R[R.length-1][0])/2,0]);
     const pt=(r,i)=>{const a=i/n*Math.PI*2;return[Math.cos(a)*r[1],r[0],Math.sin(a)*r[2]];};
     for(let k=0;k<R.length-1;k++){const A=R[k],B=R[k+1],dy=B[0]-A[0]||1;
       for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2,rx=(A[1]+B[1])/2,rz=(A[2]+B[2])/2,ny=((A[1]+A[2])-(B[1]+B[2]))/2/dy;
         const nn=norm([Math.cos(a)/rx*rx*rz/((rx+rz)/2),ny,Math.sin(a)/rz*rx*rz/((rx+rz)/2)]);
-        face([pt(A,i),pt(A,i+1),pt(B,i+1),pt(B,i)],nn,stripe&&stripe(i,n,k)||col);}}
+        const ln=(j,r,yy)=>{const a=j/n*Math.PI*2,m=(r[1]+r[2])/2;return norm([Math.cos(a)*r[2]/m,yy,Math.sin(a)*r[1]/m]);},nyA=k>0?(ny+((R[k-1][1]+R[k-1][2])-(A[1]+A[2]))/2/(A[0]-R[k-1][0]||1))/2:ny,nyB=k<R.length-2?(ny+((B[1]+B[2])-(R[k+2][1]+R[k+2][2]))/2/(R[k+2][0]-B[0]||1))/2:ny;
+        face([pt(A,i),pt(A,i+1),pt(B,i+1),pt(B,i)],nn,stripe&&stripe(i,n,k)||col,GQ&&[ln(i,A,nyA),ln(i+1,A,nyA),ln(i+1,B,nyB),ln(i,B,nyB)]);}}
     const bot=R[0],top=R[R.length-1];
     if(bot[1]>1){const ps=[];for(let i=n;i>0;i--)ps.push(pt(bot,i));face(ps,[0,-1,0],col);}
     if(top[1]>1){const ps=[];for(let i=0;i<n;i++)ps.push(pt(top,i));face(ps,[0,1,0],col);}};
@@ -2675,20 +2705,20 @@ function draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts){
   ell(hx0,hy0,0,r,r*1.02,r*.96,t.skin,14,9);const hd=parts[parts.length-1];
   const facing=(x,y,z)=>{const w=W(...norm([x-hx0,y-hy0,z]));return w[2]*cp+w[1]*sp;};
   const feat=(fn,x,y,z)=>{if(facing(x,y,z)<-.08)return;fn();parts[parts.length-1].d=hd.d+30;};
-  for(const s of[-1,1]){const a=.36*s,ex=hx0+Math.cos(a)*r*.86,ez=Math.sin(a)*r*.86;
-    feat(()=>ell(ex,hy0+r*.12,ez,r*.1,r*.22,r*.17,'#ffffff',8,5),ex,hy0+r*.12,ez);
-    if(p.stun>0)feat(()=>ell(ex+r*.07,hy0+r*.12,ez,r*.05,r*.04,r*.14,'#111',6,3),ex,hy0,ez);
-    else feat(()=>ell(hx0+Math.cos(a*.9)*r*.95,hy0+r*.1,Math.sin(a*.9)*r*.95,r*.06,r*.11,r*.09,'#111',6,4),ex,hy0,ez);
-    feat(()=>ell(hx0+Math.cos(a)*r*.84,hy0+r*.45,Math.sin(a)*r*.84,r*.1,r*.05,r*.2,'#3b2a1c',6,3),ex,hy0+r*.4,ez);
+  for(const s of[-1,1]){const a=.36*s,ex=hx0+Math.cos(a)*r*.9,ez=Math.sin(a)*r*.9;
+    feat(()=>ell(ex,hy0+r*.1,ez,r*.13,r*.2,r*.15,'#ffffff',8,5),ex,hy0+r*.12,ez);
+    if(p.stun>0)feat(()=>ell(hx0+Math.cos(a)*r*1.02,hy0+r*.1,Math.sin(a)*r*1.02,r*.05,r*.04,r*.13,'#111',6,3),ex,hy0,ez);
+    else feat(()=>ell(hx0+Math.cos(a*.92)*r*1.02,hy0+r*.08,Math.sin(a*.92)*r*1.02,r*.05,r*.1,r*.08,'#111',6,4),ex,hy0,ez);
+    feat(()=>ell(hx0+Math.cos(a)*r*.9,hy0+r*.38,Math.sin(a)*r*.9,r*.08,r*.045,r*.17,'#3b2a1c',6,3),ex,hy0+r*.4,ez);
     feat(()=>ell(hx0-r*.05,hy0,s*r*.97,r*.13,r*.2,r*.08,t.skin,6,4),hx0,hy0,s*r);}
   feat(()=>ell(hx0+r*1.0,hy0-r*.05,0,r*.17,r*.15,r*.13,t.skin,7,4),hx0+r,hy0,0);
   const mo=p.cele?[r*.08,r*.17,r*.22,'#7a1f1f']:p.sad?[r*.05,r*.04,r*.18,'#5a2a1a']:[r*.05,r*.035,r*.2,'#5a2a1a'];
-  feat(()=>ell(hx0+r*.88,hy0-r*.45,0,mo[0],mo[1],mo[2],mo[3],7,4),hx0+r,hy0-r*.45,0);
+  feat(()=>ell(hx0+r*.86,hy0-r*.42,0,mo[0]+r*.04,mo[1],mo[2],mo[3],7,4),hx0+r,hy0-r*.45,0);
   // hair
   const hs=t.hs||'short',hcol=hairC(t.hair)||'#3b2416',hair=(fn,x,y,z)=>{fn();parts[parts.length-1].d=hd.d+(x==null||facing(x,y,z)>-.1?20:-20);};
   if(hs!=='bald'){
     const big=['fuzz','curly','puff','wild','afro'].includes(hs),R=hs==='buzz'?1.03:big?1.22:1.09;
-    hair(()=>ell(hx0-r*.06,hy0+r*(big?.12:.04),0,r*R,r*R,r*R*.98,hcol,14,9,n=>n[1]>.32||(n[0]<.15&&n[1]>-.1)||(n[0]<-.2&&n[1]>-.55)||(['long','mullet','emo','dreads','rows'].includes(hs)&&n[0]<-.1&&n[1]>-.95)||(hs==='bowl'&&n[1]>.05)||(hs==='emo'&&n[0]>0&&n[2]*nz>.1&&n[1]>-.2)));
+    hair(()=>ell(hx0-r*.06,hy0+r*(big?.12:.04),0,r*R,r*R,r*R*.98,hcol,14,9,n=>n[1]>.5||(n[0]<.55&&n[1]>.3)||(n[0]<.15&&n[1]>-.1)||(n[0]<-.2&&n[1]>-.55)||(['long','mullet','emo','dreads','rows'].includes(hs)&&n[0]<-.1&&n[1]>-.95)||(hs==='bowl'&&n[1]>.05)||(hs==='emo'&&n[0]>0&&n[2]*nz>.1&&n[1]>-.2)));
     const spike=(dx,dy,dz,len)=>{const b=[hx0+dx*r*.9,hy0+dy*r*.9,dz*r*.9],tp=[hx0+dx*r*(1+len),hy0+dy*r*(1+len),dz*r*(1+len)];hair(()=>tube(b,tp,r*.22,r*.02,hcol,6),...b);};
     if(['spiky','flame','star','anime','wild'].includes(hs))for(let i=0;i<7;i++){const a=-1+i*.33,u=norm([Math.sin(a)*.8-.15,Math.cos(a)*.9+.2,(i%2?.35:-.35)]);spike(u[0],u[1],u[2],hs==='flame'?.75:.55);}
     if(hs==='mohawk')for(let i=0;i<6;i++){const a=-.9+i*.38;spike(Math.sin(a),Math.cos(a),0,.55);}
@@ -2698,10 +2728,12 @@ function draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts){
     if(hs==='twin')for(const s of[-1,1])hair(()=>tube([hx0-r*.3,hy0+r*.3,s*r*.95],[hx0-r*.4,hy0-r*.9,s*r*1.25],r*.28,r*.1,hcol,7),hx0,hy0,s*r);
   }
   // ---- paint: parts back to front, faces back to front inside each part ----
+  const H=PJ(W(hx0,hy0,0)),kk=560/(560-D(W(hx0,hy0,0)));
+  if(GQ){const top=sy-(hy0+r*2+18)*S*1.12,bot=sy+16*S,left=sx-60*S,w=120*S;if(gl3Draw(TB.subarray(0,TN),left,top,w,bot-top,sx-left,sy-top,cp,sp,S))return[H[0],H[1],r*S*kk];
+    draw3DBody.flat=1;return draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts);}
   parts.sort((a,b)=>a.d-b.d);
   c.lineJoin='round';c.lineWidth=.6;
   for(const pt of parts){pt.f.sort((a,b)=>a[1]-b[1]);for(const[q,,fc]of pt.f){c.fillStyle=fc;c.strokeStyle=fc;c.beginPath();c.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)c.lineTo(q[i][0],q[i][1]);c.closePath();c.fill();c.stroke();}}
-  const H=PJ(W(hx0,hy0,0)),kk=560/(560-D(W(hx0,hy0,0)));
   return[H[0],H[1],r*S*kk];
 }
 function drawP(p){
