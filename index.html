@@ -846,6 +846,7 @@ html,body{height:100%;overflow:hidden}body{padding:0}
   <button id="qcBtn" aria-label="Quick chat" title="Quick chat (keys 1-8)"><svg viewBox="0 0 24 24"><path d="M4 4h16v11H9l-5 4z" fill="currentColor"/></svg></button><div id="qcBar" hidden></div><div id="invBar" hidden></div>
   <button id="pb" aria-label="Pause" title="Pause (P)"><svg viewBox="0 0 24 24"><rect x="6" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/><rect x="14" y="4.5" width="4" height="15" rx="1.2" fill="currentColor"/></svg></button>
   <div id="toast" aria-live="polite"></div>
+  <div id="wipe" aria-hidden="true"><i></i><i></i></div>
   <button id="sndb" aria-label="Sound" aria-pressed="true"></button>
   <button id="fs" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </div>
@@ -1378,6 +1379,69 @@ kbd{display:inline-block;min-width:28px;padding:1px 7px;border-radius:6px;backgr
 #ov #sGM .gms .gm b.long{font-size:calc(1.15*var(--u))!important;letter-spacing:0}
 #ov .tutask .item{width:100%;box-sizing:border-box;font-size:calc(1.7*var(--u))!important;padding-left:calc(.6*var(--u))!important;padding-right:calc(.6*var(--u))!important}
 @media (prefers-reduced-motion:reduce){#ov #sMain .mbtn,#ov #sMain .mbtn.go,#ov .gmtag.new{animation:none!important}}
+/* ===== animation pack ===== */
+/* panels: 3D swing-in with a blur pop */
+#ov .panel:not([hidden]):not(#sMain){animation:pin3 .55s cubic-bezier(.16,1.15,.3,1) both}
+@keyframes pin3{0%{opacity:0;filter:blur(8px) brightness(1.8);transform:translate(-50%,-44%) perspective(900px) rotateX(18deg) scale(.9)}
+  55%{opacity:1;filter:blur(0) brightness(1.15)}100%{opacity:1;filter:none;transform:translate(-50%,-50%) perspective(900px) rotateX(0) scale(1)}}
+/* the neon edge runs around the panel once when it opens */
+#ov .panel:not(#sMain):not([hidden]){background-clip:padding-box}
+#ov .panel:not(#sMain):not([hidden])>.otop::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--neo),var(--gold),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:edgeRun 1.1s .2s cubic-bezier(.3,.7,.3,1) both;pointer-events:none}
+#ov .otop{position:relative}
+@keyframes edgeRun{from{background-position:-60% 0;opacity:1}to{background-position:160% 0;opacity:0}}
+/* everything inside slides up one after another */
+#ov .ain{animation:ain .5s cubic-bezier(.2,1.1,.3,1) backwards;animation-delay:calc(var(--i,0)*40ms + 120ms)}
+@keyframes ain{from{opacity:0;translate:0 calc(2.2*var(--u));scale:.96;filter:blur(3px)}}
+#ov #sGM .gms .gm.ain{animation-name:ainCard;animation-duration:.6s}
+@keyframes ainCard{from{opacity:0;translate:0 calc(3*var(--u));scale:.85;rotate:x 35deg}}
+/* screen change: a glowing diagonal swipe */
+#wipe{position:absolute;inset:0;pointer-events:none;z-index:55;overflow:hidden;visibility:hidden}
+#wipe.go{visibility:visible}
+#wipe i{position:absolute;top:-20%;bottom:-20%;width:38%;left:-45%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(98,208,255,.0) 10%,rgba(98,208,255,.22) 45%,rgba(255,255,255,.5) 50%,rgba(255,210,63,.25) 55%,transparent 90%);filter:blur(2px)}
+#wipe i+i{width:10%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);filter:blur(1px)}
+#wipe.go i{animation:wipe .55s cubic-bezier(.5,0,.3,1) both}#wipe.go i+i{animation-delay:.06s}
+@keyframes wipe{from{left:-45%}to{left:120%}}
+/* buttons: a shine sweeps across on hover, they squash when pressed */
+#ov .item{position:relative;overflow:hidden}
+#ov .item::after{content:'';position:absolute;top:-10%;bottom:-10%;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);pointer-events:none;opacity:0}
+#ov .item:hover::after,#ov .item:focus-visible::after{animation:shine .75s ease}
+@keyframes shine{0%{left:-70%;opacity:1}100%{left:130%;opacity:1}}
+#ov button:active{scale:.95;transition:scale .08s}
+#ov .seg button[aria-pressed=true]{animation:segPop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes segPop{0%{scale:.8}60%{scale:1.08}100%{scale:1}}
+/* main menu: logo drops in and floats, buttons wiggle their icon */
+#ov #sMain:not([hidden]) .logo2 svg{animation:logoIn .9s cubic-bezier(.2,1.5,.4,1) both,logoFloat 4.5s ease-in-out .9s infinite}
+@keyframes logoIn{0%{opacity:0;translate:0 calc(-8*var(--u));scale:1.35;rotate:-6deg}100%{opacity:1;translate:0 0;scale:1;rotate:0deg}}
+@keyframes logoFloat{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 calc(-.8*var(--u));rotate:-1deg}}
+#ov #sMain .mbtn:hover svg{animation:wig .55s ease}
+@keyframes wig{0%,100%{rotate:0deg;scale:1}25%{rotate:-14deg;scale:1.2}50%{rotate:10deg}75%{rotate:-6deg}}
+/* light beams and rising sparkles behind the main menu */
+#ov.hero::before{content:'';position:absolute;inset:-30%;pointer-events:none;background:conic-gradient(from 0deg at 50% 0%,transparent 0deg,rgba(98,208,255,.12) 8deg,transparent 18deg,transparent 40deg,rgba(255,210,63,.10) 48deg,transparent 58deg,transparent 300deg,rgba(255,90,216,.09) 310deg,transparent 320deg);animation:beams 14s ease-in-out infinite alternate;will-change:rotate}
+@keyframes beams{from{rotate:-12deg}to{rotate:12deg}}
+#ov.hero{overflow:hidden}#ov.hero::after{content:'';position:absolute;left:0;right:0;top:0;height:calc(100% + 260px);pointer-events:none;will-change:translate;background-image:radial-gradient(circle,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(255,210,63,.8) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(98,208,255,.8) 0 1px,transparent 2px);
+  background-size:230px 260px,310px 130px,180px 86.667px;background-position:0 0,60px 40px,120px 20px;animation:rise 16s linear infinite;opacity:.35}
+@keyframes rise{to{translate:0 -260px}}
+/* game mode + shop cards tilt in 3D toward the mouse, with a glare that follows it */
+#ov #sGM .gms .gm,#ov .dsc{transform-style:preserve-3d;transition:transform .18s ease-out,box-shadow .25s,border-color .25s}
+#ov #sGM .gms .gm:hover,#ov #sGM .gms .gm:focus-visible{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(calc(-.6*var(--u))) scale(1.04)!important}
+#ov .dsc:hover{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px) scale(1.03)!important}
+#ov #sGM .gms .gm::after,#ov .dsc::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.28),transparent 45%)}
+#ov #sGM .gms .gm:hover::after,#ov .dsc:hover::after{opacity:1}
+#ov .dsc{position:relative}
+#ov #sGM .gms .gm .gmtag.new{animation:tagGlow 1.6s ease-in-out infinite,tagBob 2.2s ease-in-out infinite}
+@keyframes tagBob{50%{translate:0 -2px}}
+/* click burst: a ring and sparks where you tap */
+#fxl{position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden}
+#fxl .rg{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;border:2px solid var(--c,#ffd23f);animation:ring .5s ease-out forwards}
+@keyframes ring{to{scale:7;opacity:0;border-width:1px}}
+#fxl .sp{position:absolute;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:2px;background:var(--c,#ffd23f);box-shadow:0 0 6px var(--c,#ffd23f);animation:spark .55s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes spark{to{translate:var(--dx) var(--dy);scale:.2;opacity:0;rotate:200deg}}
+/* notifications bounce in */
+#toast.on{animation:toastIn .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes toastIn{0%{scale:.7;filter:blur(4px)}60%{scale:1.06;filter:none}100%{scale:1}}
+#toast.on .tbadge{animation:badgeSpin .8s cubic-bezier(.2,1.4,.4,1)}
+@keyframes badgeSpin{from{rotate:-200deg;scale:.3}}
+@media (prefers-reduced-motion:reduce){#ov .panel,#ov .ain,#ov #sMain .logo2 svg,#ov.hero::before,#ov.hero::after,#wipe i,#toast.on,#toast.on .tbadge,#ov .item::after,#ov .seg button{animation:none!important}#fxl{display:none}}
 </style>
 <div id="pad" aria-hidden="true" class="sty-joy">
   <div class="dp" id="padL"><div class="joy" id="joy"><div class="jring"></div><div class="jk"></div></div><button data-k="TL" class="ar" aria-label="Left">◀</button><button data-k="TR" class="ar" aria-label="Right">▶</button></div>
@@ -3214,7 +3278,23 @@ try{const wk=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessa
 
 /* ---------- menus ---------- */
 const ov=document.getElementById('ov'),SOLID=['sAcct','sSet','sClub','sPen','sPenOver','sLock','sDay','sTrain','sOn','sGM','sMain','sTeam','sSetup','sHelp','sPlayer','sWC','sHub','sCab','sCrNew','sCar'];
+/* ---------- menu animations: staggered entrances, screen wipes, card tilt, click bursts ---------- */
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)');let lastPanel=null;
+function animIn(id){const p=document.getElementById(id);if(!p||RMQ.matches)return;
+  const els=[...p.querySelectorAll('.otop,.orow,.foot>*,.gms>.gm,.admcard,.dsc,.lgrow,.shrow')].filter(e=>e.offsetParent).slice(0,40);
+  els.forEach((e,i)=>{e.classList.remove('ain');void e.offsetWidth;e.style.setProperty('--i',i);e.classList.add('ain');});
+  clearTimeout(animIn.t);animIn.t=setTimeout(()=>els.forEach(e=>e.classList.remove('ain')),1400+els.length*40);}
+function wipeFx(){if(RMQ.matches)return;const w=document.getElementById('wipe');if(!w)return;w.classList.remove('go');void w.offsetWidth;w.classList.add('go');clearTimeout(wipeFx.t);wipeFx.t=setTimeout(()=>w.classList.remove('go'),800);}
+document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.closest('#sGM .gm,#ov .dsc');if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+  c.style.setProperty('--ry',((x-.5)*16).toFixed(1)+'deg');c.style.setProperty('--rx',((.5-y)*12).toFixed(1)+'deg');c.style.setProperty('--mx',(x*100).toFixed(0)+'%');c.style.setProperty('--my',(y*100).toFixed(0)+'%');},{passive:true});
+document.addEventListener('pointerdown',e=>{if(RMQ.matches)return;const b=e.target.closest&&e.target.closest('#ov button,#ov .gm');if(!b||b.disabled)return;
+  let L=document.getElementById('fxl');if(!L){L=document.createElement('div');L.id='fxl';document.body.appendChild(L);}
+  const col=b.matches('.go,.go2,#start,#again,#resume,#cont,[aria-pressed=true]')?'#ffd23f':'#62d0ff',x=e.clientX,y=e.clientY;
+  const mk=(cls,st)=>{const d=document.createElement('i');d.className=cls;d.style.cssText=st;L.appendChild(d);setTimeout(()=>d.remove(),700);};
+  mk('rg','left:'+x+'px;top:'+y+'px;--c:'+col);
+  for(let i=0;i<9;i++){const a=i/9*Math.PI*2+Math.random()*.5,dd=26+Math.random()*30;mk('sp','left:'+x+'px;top:'+y+'px;--c:'+(i%3?col:'#ffffff')+';--dx:'+(Math.cos(a)*dd).toFixed(0)+'px;--dy:'+(Math.sin(a)*dd).toFixed(0)+'px');}},{passive:true});
 function show(id){
+  const wasOpen=!ov.hidden&&!!lastPanel;if(id&&id!==lastPanel){if(wasOpen)wipeFx();requestAnimationFrame(()=>animIn(id));}lastPanel=id||null;
   setTimeout(()=>{try{fsSync();}catch(e){}},0);setTimeout(()=>{try{toastReflow(!!id);}catch(e){}},0);
   if(id==='sMain'){setTimeout(pchipSync,0);setTimeout(()=>{try{if(!document.getElementById('sMain').hidden)loginCheck();}catch(e){}},900);}
   try{if(id==='sGM')gmpvStart();else gmpvStop();}catch(e){}
