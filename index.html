@@ -3395,7 +3395,7 @@ const okTeam=v=>Number.isInteger(v)&&v>=0&&v<NC?v:0,okPick=v=>Number.isInteger(v
 function onSync(){
   onTeam=okTeam(onTeam);const fl=document.getElementById('onFlag').getContext('2d');fl.clearRect(0,0,96,60);drawFlag(fl,C[onTeam],0,0,96,60);
   document.getElementById('onTeamN').textContent=C[onTeam].n;const st=roster(onTeam)[onPick];document.getElementById('onPlN').textContent=st.nick+' · '+st.role;
-  preview(document.getElementById('onPv'),onTeam,st,1);
+  {const s2=Object.assign({},st),h=eqv('hair'),cl=eqv('colour'),bt=eqv('boots');if(h)s2.hs=h;if(cl)s2.hair=cl;if(bt)s2.boot=bt;s2.look={acc:eqv('acc'),body:myBodyOn()?1:undefined};preview(document.getElementById('onPv'),onTeam,s2,1);}
   document.querySelectorAll('#onLen button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===onLen));
 }
 function onStat(t){document.getElementById('onStat').textContent=t;}
@@ -3678,7 +3678,7 @@ function sendCoinsDlg(u){if(!ACCT)return;let d=document.getElementById('gcDlg');
     catch(e){msg.textContent='Couldn\'t reach the server.';msg.className='acstat bad';go.disabled=false;}};}
 
 function admTabs(){return '<div class="admtabs"><button data-av="p" aria-pressed="'+(admView==='p')+'">Players</button><button data-av="i" aria-pressed="'+(admView==='i')+'">Custom items</button></div><div class="admbody"><span><b>Full body mode</b><small>Just for you · profile, matches and online</small></span><button data-fbm aria-pressed="'+!!PROF.body+'">'+(PROF.body?'On':'Off')+'</button></div>'+(PROF.body?'<div class="admbody"><span><b>Hitbox</b><small>'+(PROF.hbx==='body'?'The ball hits your real head and body':'Same as everyone: the big round head')+'</small></span><div class="admseg" style="flex:none"><button data-hbx="" aria-pressed="'+(PROF.hbx!=='body')+'">Classic</button><button data-hbx="body" aria-pressed="'+(PROF.hbx==='body')+'">Match body</button></div></div>':'');}
-function admTabsWire(b){b.querySelectorAll('[data-av]').forEach(x=>x.onclick=()=>{admView=x.dataset.av;renderAcct();});const fb=b.querySelector('[data-fbm]');if(fb)fb.onclick=()=>{PROF.body=!PROF.body;profSave();cloudSave(true);renderAcct();};b.querySelectorAll('[data-hbx]').forEach(x=>x.onclick=()=>{PROF.hbx=x.dataset.hbx;profSave();cloudSave(true);renderAcct();});}
+function admTabsWire(b){b.querySelectorAll('[data-av]').forEach(x=>x.onclick=()=>{admView=x.dataset.av;renderAcct();});const fb=b.querySelector('[data-fbm]');const lkUp=()=>{try{if(NET&&NET.r)NET.r.presence({lk:lookIds()}).catch(()=>{});}catch(e){}};if(fb)fb.onclick=()=>{PROF.body=!PROF.body;profSave();cloudSave(true);lkUp();renderAcct();};b.querySelectorAll('[data-hbx]').forEach(x=>x.onclick=()=>{PROF.hbx=x.dataset.hbx;profSave();cloudSave(true);lkUp();renderAcct();});}
 function admPrepImg(file,cat){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);
     let sw=im.naturalWidth,sh=im.naturalHeight,sx=0,sy=0;if(cat==='ball'){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m;}
     let max=cat==='ball'?180:cat==='acc'?240:520,out='';
