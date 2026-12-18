@@ -2596,8 +2596,110 @@ function drawAltBody(p,t,sx,sy,f,hr0,sw,ol){
   if(p.stun>0)for(let i=0;i<3;i++){const a=p.stun*.25+i*2.094,x=hx+Math.cos(a)*hr*.95,y=hy-hr-8+Math.sin(a)*hr*.28;c.fillStyle='#ffd93d';c.strokeStyle='#7a5a00';c.lineWidth=1;star(c,x,y,7,5);c.stroke();}
 }
 
+// ---- real 3D player body (admin body mode 4): a small mesh renderer -----------------------------
+// The player is built from 3D parts (tubes, ellipsoids, a lathed torso) in its own space
+// (x forward, y up, z sideways), turned by its yaw, lit by one light and painted back to front.
+const RGB3={};
+function rgb3(col){if(RGB3[col])return RGB3[col];c.save();c.fillStyle='#000';c.fillStyle=col;const s=c.fillStyle;c.restore();let v=[128,128,128];
+  if(s[0]==='#')v=[parseInt(s.slice(1,3),16),parseInt(s.slice(3,5),16),parseInt(s.slice(5,7),16)];else{const m=s.match(/[\d.]+/g);if(m)v=[+m[0],+m[1],+m[2]];}if(String(col).startsWith('hsl'))return v;return RGB3[col]=v;}
+const L3=(()=>{const v=[-.45,.78,.55],n=Math.hypot(...v);return v.map(x=>x/n);})();
+function draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts){
+  const tg=f>0?.72:Math.PI-.72;
+  if(p.y3==null||p.pv||Math.abs(p.y3-tg)>4)p.y3=tg;else p.y3+=(tg-p.y3)*.2;
+  const yw=p.y3,cy=Math.cos(yw),sw=Math.sin(yw),P=.2,cp=Math.cos(P),sp=Math.sin(P);
+  const W=(x,y,z)=>[x*cy-z*sw,y,x*sw+z*cy];                      // local -> world
+  const D=q=>q[2]*cp+q[1]*sp;                                     // depth toward camera
+  const PJ=q=>{const k=560/(560-D(q));return[sx+q[0]*S*k,sy-(q[1]*cp-q[2]*sp)*S*k];};
+  const parts=[];let cur=null;
+  const part=(cen,bias)=>{cur={d:D(W(...cen))+(bias||0),f:[]};parts.push(cur);};
+  const face=(pts,n,col,dk)=>{const w=W(...n),nd=w[2]*cp+w[1]*sp;if(nd<-.03)return;
+    const ws=pts.map(q=>W(...q));let lam=w[0]*L3[0]+w[1]*L3[1]+w[2]*L3[2];lam=Math.max(0,lam);
+    const rim=Math.max(0,1-nd)*.12,k=(.36+.66*lam+rim)*(dk||1),cc=rgb3(col);
+    const fc='rgb('+Math.min(255,cc[0]*k|0)+','+Math.min(255,cc[1]*k|0)+','+Math.min(255,cc[2]*k|0)+')';
+    let dd=0;ws.forEach(q=>dd+=D(q));cur.f.push([ws.map(PJ),dd/ws.length,fc]);};
+  const norm=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+  // ellipsoid; keep(n) can drop faces (used for hair caps)
+  const ell=(cx,cy0,cz,rx,ry,rz,col,nu,nv,keep)=>{nu=nu||10;nv=nv||7;part([cx,cy0,cz]);
+    const pt=(i,j)=>{const a=i/nu*Math.PI*2,b=j/nv*Math.PI-Math.PI/2;return[cx+Math.cos(b)*Math.cos(a)*rx,cy0+Math.sin(b)*ry,cz+Math.cos(b)*Math.sin(a)*rz];};
+    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=(i+.5)/nu*Math.PI*2,b=(j+.5)/nv*Math.PI-Math.PI/2,n=norm([Math.cos(b)*Math.cos(a)/rx,Math.sin(b)/ry,Math.cos(b)*Math.sin(a)/rz]);
+      if(keep&&!keep(n))continue;face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],n,col);}};
+  const sph=(q,r,col,nu,nv)=>ell(q[0],q[1],q[2],r,r,r,col,nu||8,nv||5);
+  // tube (cone if r2 is small) between local points A and B
+  const tube=(A,B,r1,r2,col,n)=>{n=n||8;const d=norm([B[0]-A[0],B[1]-A[1],B[2]-A[2]]);let e1=Math.abs(d[2])<.9?[d[1],-d[0],0]:[0,d[2],-d[1]];e1=norm(e1);
+    const e2=[d[1]*e1[2]-d[2]*e1[1],d[2]*e1[0]-d[0]*e1[2],d[0]*e1[1]-d[1]*e1[0]];part([(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2]);
+    const ring=(Q,r,i)=>{const a=i/n*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a);return[Q[0]+(e1[0]*ca+e2[0]*sa)*r,Q[1]+(e1[1]*ca+e2[1]*sa)*r,Q[2]+(e1[2]*ca+e2[2]*sa)*r];};
+    const L=Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2])||1,sl=(r1-r2)/L;
+    for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2,ca=Math.cos(a),sa=Math.sin(a),nn=norm([e1[0]*ca+e2[0]*sa+d[0]*sl,e1[1]*ca+e2[1]*sa+d[1]*sl,e1[2]*ca+e2[2]*sa+d[2]*sl]);
+      face([ring(A,r1,i),ring(A,r1,i+1),ring(B,r2,i+1),ring(B,r2,i)],nn,col);}};
+  // lathed shape around the vertical axis: rings [[y,rx,rz],...]
+  const lathe=(R,col,n,stripe)=>{n=n||14;part([0,(R[0][0]+R[R.length-1][0])/2,0]);
+    const pt=(r,i)=>{const a=i/n*Math.PI*2;return[Math.cos(a)*r[1],r[0],Math.sin(a)*r[2]];};
+    for(let k=0;k<R.length-1;k++){const A=R[k],B=R[k+1],dy=B[0]-A[0]||1;
+      for(let i=0;i<n;i++){const a=(i+.5)/n*Math.PI*2,rx=(A[1]+B[1])/2,rz=(A[2]+B[2])/2,ny=((A[1]+A[2])-(B[1]+B[2]))/2/dy;
+        const nn=norm([Math.cos(a)/rx*rx*rz/((rx+rz)/2),ny,Math.sin(a)/rz*rx*rz/((rx+rz)/2)]);
+        face([pt(A,i),pt(A,i+1),pt(B,i+1),pt(B,i)],nn,stripe&&stripe(i,n,k)||col);}}
+    const bot=R[0],top=R[R.length-1];
+    if(bot[1]>1){const ps=[];for(let i=n;i>0;i--)ps.push(pt(bot,i));face(ps,[0,-1,0],col);}
+    if(top[1]>1){const ps=[];for(let i=0;i<n;i++)ps.push(pt(top,i));face(ps,[0,1,0],col);}};
+  const add=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
+  const nz=f>0?1:-1;   // the side that is nearest the camera
+  // ---- pose ----
+  const air=p.z>0,run=air?0:Math.sin(p.run),bend0=air?.9:.15+Math.max(0,-Math.cos(p.run))*.5;
+  const legs=[];
+  for(const s of[-1,1]){const near=s===nz;let a1,bd;
+    if(p.ka&&near){a1=1.15;bd=.15;}else if(p.ka){a1=-.25;bd=.2;}
+    else if(air){a1=near?.55:.2;bd=near?1.1:.7;}else{a1=run*(near?.55:-.55);bd=near?bend0:.15+Math.max(0,Math.cos(p.run))*.5;}
+    const H=[0,33,s*6],K=add(H,[Math.sin(a1),-Math.cos(a1),0],18),a2=a1-bd,Fo=add(K,[Math.sin(a2),-Math.cos(a2),0],16);legs.push([H,K,Fo,a2]);}
+  const ps=p.pose,k=air?-.9:Math.sin(p.run)*.7,arms=[];
+  for(const s of[-1,1]){const near=s===nz;let a=ps?(near?ps.f:ps.b):1.45+(near?k:-k),L=ps?(ps.l||.9)/.9:1;
+    const Sh=[0,67,s*14],dir=ps?norm([Math.cos(a)*.35,-Math.sin(a),s*(.2+Math.abs(Math.cos(a))*.9)]):norm([Math.cos(a),-Math.sin(a),s*.18]),E=add(Sh,dir,12*L),d2=ps?dir:norm([Math.cos(a-.35),-Math.sin(a-.35),s*.1]),Hd=add(E,d2,12*L);arms.push([Sh,E,Hd,dir,ps&&ps.fist]);}
+  // head
+  const hr=FB?p.hr/S:p.hr*.48/S,hc=[0,FB?p.hz:76+hr,0];
+  // ---- build ----
+  const boot=bootC(t.boot||t.kit)||'#222',bt2=typeof t.boot==='string'&&t.boot.includes('|')?t.boot.split('|')[1]:null;
+  for(const[H,K,Fo,a2]of legs){tube(H,K,4.6,4,t.skin,8);sph(K,4.1,t.skin,7,4);tube(K,add(Fo,[0,1,0],2),3.9,3.6,kit,8);
+    tube(add(Fo,[-Math.sin(a2),Math.cos(a2),0],-1),add(Fo,[0,4,0],0),3.8,3.7,'#f4f4f4',8);
+    ell(Fo[0]+2.6,Fo[1]-.5,Fo[2],7.2,3.6,4,boot,9,5);if(bt2)ell(Fo[0]+2.6,Fo[1]+1.2,Fo[2],5.5,2.2,4.2,bt2,8,3,n=>n[1]>.3);}
+  lathe([[28,8.5,13],[33,9,14],[38,9,14],[42,8,12.8]],shorts,14);
+  lathe([[40,7.6,12.2],[48,8.2,12.8],[58,8.8,13.4],[66,8.4,13.6],[70,7,12.5],[73,4.5,8],[74,2,3]],kit,14,(i,n)=>{const a=(i+.5)/n;return(a<.04||a>.96)?'#ffffff':null;});
+  tube([0,71,0],[0,hc[1]-hr*.7,0],3.6,3.4,t.skin,8);
+  for(const[Sh,E,Hd,dir,fist]of arms){sph(Sh,5.6,kit,8,5);tube(Sh,add(Sh,dir,6.5),5.4,5,kit,8);tube(Sh,E,3.3,3.1,t.skin,8);sph(E,3.1,t.skin,6,4);tube(E,Hd,3.1,2.8,t.skin,8);sph(Hd,fist?4.6:4,t.skin,7,5);}
+  // head + face
+  const r=hr,hx0=hc[0],hy0=hc[1];
+  ell(hx0,hy0,0,r,r*1.02,r*.96,t.skin,14,9);const hd=parts[parts.length-1];
+  const facing=(x,y,z)=>{const w=W(...norm([x-hx0,y-hy0,z]));return w[2]*cp+w[1]*sp;};
+  const feat=(fn,x,y,z)=>{if(facing(x,y,z)<-.08)return;fn();parts[parts.length-1].d=hd.d+30;};
+  for(const s of[-1,1]){const a=.36*s,ex=hx0+Math.cos(a)*r*.86,ez=Math.sin(a)*r*.86;
+    feat(()=>ell(ex,hy0+r*.12,ez,r*.1,r*.22,r*.17,'#ffffff',8,5),ex,hy0+r*.12,ez);
+    if(p.stun>0)feat(()=>ell(ex+r*.07,hy0+r*.12,ez,r*.05,r*.04,r*.14,'#111',6,3),ex,hy0,ez);
+    else feat(()=>ell(hx0+Math.cos(a*.9)*r*.95,hy0+r*.1,Math.sin(a*.9)*r*.95,r*.06,r*.11,r*.09,'#111',6,4),ex,hy0,ez);
+    feat(()=>ell(hx0+Math.cos(a)*r*.84,hy0+r*.45,Math.sin(a)*r*.84,r*.1,r*.05,r*.2,'#3b2a1c',6,3),ex,hy0+r*.4,ez);
+    feat(()=>ell(hx0-r*.05,hy0,s*r*.97,r*.13,r*.2,r*.08,t.skin,6,4),hx0,hy0,s*r);}
+  feat(()=>ell(hx0+r*1.0,hy0-r*.05,0,r*.17,r*.15,r*.13,t.skin,7,4),hx0+r,hy0,0);
+  const mo=p.cele?[r*.08,r*.17,r*.22,'#7a1f1f']:p.sad?[r*.05,r*.04,r*.18,'#5a2a1a']:[r*.05,r*.035,r*.2,'#5a2a1a'];
+  feat(()=>ell(hx0+r*.88,hy0-r*.45,0,mo[0],mo[1],mo[2],mo[3],7,4),hx0+r,hy0-r*.45,0);
+  // hair
+  const hs=t.hs||'short',hcol=hairC(t.hair)||'#3b2416',hair=(fn,x,y,z)=>{fn();parts[parts.length-1].d=hd.d+(x==null||facing(x,y,z)>-.1?20:-20);};
+  if(hs!=='bald'){
+    const big=['fuzz','curly','puff','wild','afro'].includes(hs),R=hs==='buzz'?1.03:big?1.22:1.09;
+    hair(()=>ell(hx0-r*.06,hy0+r*(big?.12:.04),0,r*R,r*R,r*R*.98,hcol,14,9,n=>n[1]>.32||(n[0]<.15&&n[1]>-.1)||(n[0]<-.2&&n[1]>-.55)||(['long','mullet','emo','dreads','rows'].includes(hs)&&n[0]<-.1&&n[1]>-.95)||(hs==='bowl'&&n[1]>.05)||(hs==='emo'&&n[0]>0&&n[2]*nz>.1&&n[1]>-.2)));
+    const spike=(dx,dy,dz,len)=>{const b=[hx0+dx*r*.9,hy0+dy*r*.9,dz*r*.9],tp=[hx0+dx*r*(1+len),hy0+dy*r*(1+len),dz*r*(1+len)];hair(()=>tube(b,tp,r*.22,r*.02,hcol,6),...b);};
+    if(['spiky','flame','star','anime','wild'].includes(hs))for(let i=0;i<7;i++){const a=-1+i*.33,u=norm([Math.sin(a)*.8-.15,Math.cos(a)*.9+.2,(i%2?.35:-.35)]);spike(u[0],u[1],u[2],hs==='flame'?.75:.55);}
+    if(hs==='mohawk')for(let i=0;i<6;i++){const a=-.9+i*.38;spike(Math.sin(a),Math.cos(a),0,.55);}
+    if(hs==='quiff')spike(.6,.75,0,.5);
+    if(['bun','topknot'].includes(hs))hair(()=>sph([hx0-r*.2,hy0+r*1.1,0],r*.38,hcol,8,5),hx0-r*.2,hy0+r,0);
+    if(hs==='pony')hair(()=>tube([hx0-r*.95,hy0+r*.2,0],[hx0-r*1.5,hy0-r*.9,0],r*.3,r*.12,hcol,7),hx0-r,hy0,0);
+    if(hs==='twin')for(const s of[-1,1])hair(()=>tube([hx0-r*.3,hy0+r*.3,s*r*.95],[hx0-r*.4,hy0-r*.9,s*r*1.25],r*.28,r*.1,hcol,7),hx0,hy0,s*r);
+  }
+  // ---- paint: parts back to front, faces back to front inside each part ----
+  parts.sort((a,b)=>a.d-b.d);
+  c.lineJoin='round';c.lineWidth=.6;
+  for(const pt of parts){pt.f.sort((a,b)=>a[1]-b[1]);for(const[q,,fc]of pt.f){c.fillStyle=fc;c.strokeStyle=fc;c.beginPath();c.moveTo(q[0][0],q[0][1]);for(let i=1;i<q.length;i++)c.lineTo(q[i][0],q[i][1]);c.closePath();c.fill();c.stroke();}}
+  const H=PJ(W(hx0,hy0,0)),kk=560/(560-D(W(hx0,hy0,0)));
+  return[H[0],H[1],r*S*kk];
+}
 function drawP(p){
-  let t=p.t;const f=p.face,[sx,sy]=pr(p.x,p.y,p.z),hx=sx,ol='#3b2a1c';let hr=p.hr,hy=sy-p.hz;
+  let t=p.t;const f=p.face,[sx,sy]=pr(p.x,p.y,p.z),ol='#3b2a1c';let hx=sx,hr=p.hr,hy=sy-p.hz,R3=0;
   c.save();if(p.spin){c.translate(sx,sy-p.hz*.6);c.rotate(p.spin*f);c.translate(-sx,-(sy-p.hz*.6));}
   if(p.sad){c.translate(0,3);}
   if(p.tilt){c.translate(sx,sy);c.rotate(p.tilt);c.translate(-sx,-sy);}
@@ -2609,7 +2711,8 @@ function drawP(p){
   if(t.body===2||t.body===3){drawAltBody(p,t,sx,sy,f,hr,sw,ol);c.restore();return;}
   if(t.body===1||t.body===true||t.body===4){ // full-size player (4 = 3D shaded): legs, shorts, shirt and arms, with a smaller head on top
     const FB=!!t.hb,S=FB?1:hr/30,hip=sy-38*S,sh=sy-72*S,kit=bootC(t.kit)||'#c8102e',lum=(()=>{const m=/^#(..)(..)(..)$/.exec(kit);return m?(.3*parseInt(m[1],16)+.59*parseInt(m[2],16)+.11*parseInt(m[3],16))/255:.5;})(),shorts=lum>.6?'#1d2a44':'#f4f4f4';
-    const D3=t.body===4;
+    const D3=false;
+    if(t.body===4){[hx,hy,hr]=draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts);R3=1;}else{
     const tube=(x1,y1,x2,y2,w,col)=>{const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,mx=(x1+x2)/2,my=(y1+y2)/2,g=c.createLinearGradient(mx-nx*w/2,my-ny*w/2,mx+nx*w/2,my+ny*w/2);
       g.addColorStop(0,shd(col,-.38));g.addColorStop(.32,shd(col,.28));g.addColorStop(.55,col);g.addColorStop(1,shd(col,-.45));return g;};
     const limb=(x1,y1,x2,y2,w,col)=>{c.strokeStyle=D3?'rgba(0,0,0,.35)':ol;c.lineCap='round';c.lineWidth=w+(D3?1.5:3);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.strokeStyle=D3?tube(x1,y1,x2,y2,w,col):col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();};
@@ -2626,14 +2729,14 @@ function drawP(p){
     c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=2*S;c.beginPath();c.moveTo(sx+f*4*S,sh+6*S);c.lineTo(sx+f*4*S,hip-8*S);c.stroke();
     if(FB){hy=sy-p.hz;}else{hr=hr*.48;hy=sh-hr-2*S;}
     c.fillStyle=D3?side(sx-4*S,8*S,t.skin):t.skin;c.strokeStyle=D3?'rgba(0,0,0,.35)':ol;c.lineWidth=1.5;c.beginPath();c.rect(sx-4*S,hy+hr*.6,8*S,sh-hy-hr*.6+2);c.fill();c.stroke();
-    armB(0);
+    armB(0);}
   }else{
   foot(sx-f*5-sw,sy);
   foot(sx+f*(5+(p.ka?12:0))+sw,sy-(p.ka?5:0));
   arm(p,sx,sy-p.hz,p.hr,p.face,1); // back arm, behind the head
   }
   // head
-  drawHairBack(t,hx,hy,hr,f,ol);
+  if(!R3){drawHairBack(t,hx,hy,hr,f,ol);
   circ(hx,hy,hr,t.skin,ol);
   if(t.body===4){const g=c.createRadialGradient(hx+f*hr*.3,hy-hr*.4,hr*.1,hx,hy,hr*1.02);g.addColorStop(0,'rgba(255,255,255,.38)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.32)');c.fillStyle=g;c.beginPath();c.arc(hx,hy,hr,0,7);c.fill();}
   drawHair(t,hx,hy,hr,f,ol);
@@ -2650,7 +2753,7 @@ function drawP(p){
   else if(p.sad){c.arc(hx+f*hr*.55,hy+hr*.66,hr*.18,Math.PI*1.15,Math.PI*1.85);c.stroke();
     c.fillStyle='#7ec8f2';c.beginPath();c.ellipse(hx+f*hr*.45,hy+hr*.25,hr*.07,hr*.12,0,0,Math.PI*2);c.fill();}
   else if(p.stun>0){c.moveTo(hx+f*hr*.38,hy+hr*.55);c.quadraticCurveTo(hx+f*hr*.5,hy+hr*.42,hx+f*hr*.6,hy+hr*.55);c.quadraticCurveTo(hx+f*hr*.68,hy+hr*.65,hx+f*hr*.78,hy+hr*.52);c.stroke();}
-  else{c.moveTo(hx+f*hr*.4,hy+hr*.55);c.lineTo(hx+f*hr*.72,hy+hr*.5);c.stroke();}
+  else{c.moveTo(hx+f*hr*.4,hy+hr*.55);c.lineTo(hx+f*hr*.72,hy+hr*.5);c.stroke();}}
   if(t.acc){const HAT=/^(cap|crown|halo|beanie|party|viking|wizard|cowboy|santa|horns|tophat|prop|pirate|antenna|chef)/,isHat=a=>a.startsWith('img:')?!(CU[+a.slice(4)]&&CU[+a.slice(4)].o.pos==='face'):HAT.test(a);(Array.isArray(t.acc)?t.acc:[t.acc]).filter(x=>typeof x==='string'&&x).map((a,k)=>[isHat(a)?1:0,k,a]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(([,,a])=>drawAcc(a,hx,hy,hr,f));}
   if(!t.body)arm(p,hx,hy,hr,f,0); // front arm
   if(p.stun>0){ // dizzy stars
