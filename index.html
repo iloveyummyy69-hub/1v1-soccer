@@ -1272,6 +1272,23 @@ kbd{display:inline-block;min-width:28px;padding:1px 7px;border-radius:6px;backgr
 #gcDlg .gcq{display:flex;gap:6px;margin:8px 0}#gcDlg .gcq button{flex:1;border:0;border-radius:8px;padding:6px;background:rgba(255,255,255,.1);color:#fff;font:800 13px Nunito,Arial,sans-serif;cursor:pointer}
 #gcDlg .acrow{display:flex;gap:8px;justify-content:flex-end}#gcDlg .item{font-size:16px;padding:8px 18px}
 #gcDlg .acstat{font-weight:800}#gcDlg .acstat.bad{color:#ff8a8a}
+#ov .admtabs{display:flex;gap:calc(.4*var(--u))}#ov .admtabs button,#ov .admseg button{flex:1;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#cfe0f2;border-radius:calc(.7*var(--u));padding:calc(.45*var(--u));font:900 calc(1.15*var(--u)) Nunito,Arial,sans-serif;cursor:pointer}
+#ov .admtabs button[aria-pressed="true"],#ov .admseg button[aria-pressed="true"]{background:#fff;color:#0d1a2e!important;border-color:#fff}
+#ov .admform{display:flex;flex-direction:column;gap:calc(.4*var(--u));overflow-y:auto;min-height:0;padding-right:calc(.3*var(--u))}
+#ov .admform>*{flex:none}
+#ov .admform>label{color:#8aa3bf;font:800 calc(1*var(--u)) Nunito,Arial,sans-serif;text-transform:uppercase;margin-top:calc(.3*var(--u))}#ov .admform>label em{font-style:normal;color:#fff;margin-left:.4em}
+#ov .admform>input:not([type=range]),#ov .admrow select{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.15);border-radius:calc(.7*var(--u));color:#fff;padding:calc(.5*var(--u)) calc(.8*var(--u));font:700 calc(1.3*var(--u)) Nunito,Arial,sans-serif}
+#ov .admrow select{flex:1;min-width:0}#ov .admseg{display:flex;gap:calc(.3*var(--u))}
+#ov .admfile{display:block;border:2px dashed rgba(255,210,63,.5);border-radius:calc(.8*var(--u));padding:calc(.7*var(--u));text-align:center;color:#ffe27a;font:900 calc(1.2*var(--u)) Nunito,Arial,sans-serif;cursor:pointer}#ov .admfile input{display:none}
+#ov .admcreate{display:flex;align-items:center;justify-content:space-between;gap:calc(1*var(--u));flex:none}#ov .admcreate .acstat{flex:1;margin:0;font-size:calc(1.2*var(--u))}
+#ov .admcreate .item{flex:none;font-size:calc(1.8*var(--u))!important;padding:calc(.7*var(--u))!important;min-height:0!important}
+#ov .admpv{position:relative;background:rgba(0,0,0,.25);border-radius:calc(1*var(--u));border:1px solid rgba(255,255,255,.08);height:calc(22*var(--u));flex:none}
+#ov .admpv canvas{position:absolute!important;inset:0;width:100%;height:100%;object-fit:contain}#ov .admpv small{position:absolute!important;left:calc(.8*var(--u));top:calc(.5*var(--u));color:#8aa3bf;font:800 calc(1*var(--u)) Nunito,Arial,sans-serif;text-transform:uppercase}
+#ov .admh4{margin:0;color:#ffe27a;font:900 calc(1.2*var(--u)) Nunito,Arial,sans-serif;text-transform:uppercase}#ov .admh4 em{font-style:normal;color:#8aa3bf}
+#ov .admitems{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(13*var(--u)),1fr));gap:calc(.6*var(--u))}
+#ov .admit{display:flex;flex-direction:column;gap:calc(.25*var(--u));background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-top:3px solid var(--rc);border-radius:calc(.8*var(--u));padding:calc(.5*var(--u))}
+#ov .admit canvas{width:100%;aspect-ratio:4/3;background:rgba(0,0,0,.2);border-radius:calc(.5*var(--u))}#ov .admit b{color:#fff;font:900 calc(1.15*var(--u)) Nunito,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#ov .admit small{color:#8aa3bf;font:700 calc(.95*var(--u)) Nunito,Arial,sans-serif}
+#ov .admit button{border:0;border-radius:calc(.6*var(--u));padding:calc(.35*var(--u));background:rgba(229,72,77,.85);color:#fff;font:900 calc(1*var(--u)) Nunito,Arial,sans-serif;cursor:pointer}
 /* smooth entrance for every panel */
 #ov .panel:not([hidden]):not(#sMain){animation:pin .38s cubic-bezier(.2,.9,.25,1.15)}
 @keyframes pin{from{opacity:0;transform:translate(-50%,-47%) scale(.97)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
@@ -2543,7 +2560,7 @@ function drawP(p){
     c.fillStyle='#7ec8f2';c.beginPath();c.ellipse(hx+f*hr*.45,hy+hr*.25,hr*.07,hr*.12,0,0,Math.PI*2);c.fill();}
   else if(p.stun>0){c.moveTo(hx+f*hr*.38,hy+hr*.55);c.quadraticCurveTo(hx+f*hr*.5,hy+hr*.42,hx+f*hr*.6,hy+hr*.55);c.quadraticCurveTo(hx+f*hr*.68,hy+hr*.65,hx+f*hr*.78,hy+hr*.52);c.stroke();}
   else{c.moveTo(hx+f*hr*.4,hy+hr*.55);c.lineTo(hx+f*hr*.72,hy+hr*.5);c.stroke();}
-  if(t.acc){const HAT=/^(cap|crown|halo|beanie|party|viking|wizard|cowboy|santa|horns|tophat|prop|pirate|antenna|chef)/;(Array.isArray(t.acc)?t.acc:[t.acc]).filter(Boolean).map((a,k)=>[HAT.test(a)?1:0,k,a]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(([,,a])=>drawAcc(a,hx,hy,hr,f));}
+  if(t.acc){const HAT=/^(cap|crown|halo|beanie|party|viking|wizard|cowboy|santa|horns|tophat|prop|pirate|antenna|chef)/,isHat=a=>a.startsWith('img:')?!(CU[+a.slice(4)]&&CU[+a.slice(4)].o.pos==='face'):HAT.test(a);(Array.isArray(t.acc)?t.acc:[t.acc]).filter(x=>typeof x==='string'&&x).map((a,k)=>[isHat(a)?1:0,k,a]).sort((x,y)=>x[0]-y[0]||x[1]-y[1]).forEach(([,,a])=>drawAcc(a,hx,hy,hr,f));}
   arm(p,hx,hy,hr,f,0); // front arm
   if(p.stun>0){ // dizzy stars
     for(let i=0;i<3;i++){const a=p.stun*.25+i*2.094,x=hx+Math.cos(a)*hr*.95,y=hy-hr-8+Math.sin(a)*hr*.28;
@@ -2555,6 +2572,7 @@ function drawBall(){if(BB){const b=ball,[x,y]=pr(b.x,b.y,b.z),r=b.r;c.save();c.t
   const b=ball,[sx,sy]=pr(b.x,b.y,b.z),r=b.r;
   c.save();c.translate(sx,sy);c.rotate(b.rot);
   if(BSK().plain){circ(0,0,r,'#fff','#222');c.restore();return;}
+  {const BI=BSK().img!=null&&cuImg(BSK().img);if(BI){c.save();c.beginPath();c.arc(0,0,r,0,7);c.clip();c.drawImage(BI,-r,-r,2*r,2*r);c.restore();c.strokeStyle='#333';c.lineWidth=1.5;c.beginPath();c.arc(0,0,r,0,7);c.stroke();c.restore();return;}}
   circ(0,0,r,BSK().b);
   c.save();c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.clip();c.fillStyle=BSK().p;
   const pent=(x,y,q)=>{c.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;c.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}c.fill();};
@@ -3530,7 +3548,7 @@ function acBtnSync(){const b=document.getElementById('acBtn');if(!b)return;b.hid
   if(ACCT)b.querySelector('b').textContent=ACCT.u;}
 const LBS=[['w','Wins','wins'],['rate','Win rate','%'],['g','Goals','goals'],['lvl','Level','Lv'],['m','Matches','played'],['hg','Headers','headers'],['lg','Long range','goals'],['cs','Clean sheets','clean'],['st','Stomps','stomps'],['best','Win streak','in a row'],['big','Biggest win','+'],['pw','Shootouts','won'],['wc','World Cups','cups'],['ach','Achievements','unlocked'],['items','Items','owned']];
 let acTab=0,acSort='w',acView=null,acMode='in',acMsg='';
-async function acctStart(){if(!HOSTED)return;acBtnSync();
+async function acctStart(){if(!HOSTED)return;acBtnSync();cuLoad();
   if(ACCT){try{const r=await rpc('v1s_load',{p_token:ACCT.t});if(r&&r.error==='signed_out'){acctDrop('Signed out. Sign in again.');return;}
       const local=localStorage.getItem('v1s_syncat');if(r&&r.at&&r.save&&Object.keys(r.save).length&&(!local||new Date(r.at)>new Date(local))){applySave(r.save,r.at);return;}
       ACCT.admin=!!(r&&r.admin);try{localStorage.setItem('v1s_acct',JSON.stringify(ACCT));}catch(e){}lastSaved='';saveAt=Date.now();acBtnSync();lobbyStart();weekReward();inboxPoll();}catch(e){saveErr='Offline. Will retry.';acBtnSync();}}
@@ -3636,18 +3654,63 @@ function sendCoinsDlg(u){if(!ACCT)return;let d=document.getElementById('gcDlg');
       msg.textContent='Sent '+n.toLocaleString()+' coins to '+r.to+'!';msg.className='acstat';go.hidden=true;d.querySelector('#gcNo').textContent='Done';d.querySelector('#gcHave').textContent=PROF.coins.toLocaleString();}
     catch(e){msg.textContent='Couldn\'t reach the server.';msg.className='acstat bad';go.disabled=false;}};}
 
+function admTabs(){return '<div class="admtabs"><button data-av="p" aria-pressed="'+(admView==='p')+'">Players</button><button data-av="i" aria-pressed="'+(admView==='i')+'">Custom items</button></div>';}
+function admTabsWire(b){b.querySelectorAll('[data-av]').forEach(x=>x.onclick=()=>{admView=x.dataset.av;renderAcct();});}
+function admPrepImg(file,cat){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);
+    let sw=im.naturalWidth,sh=im.naturalHeight,sx=0,sy=0;if(cat==='ball'){const m=Math.min(sw,sh);sx=(sw-m)/2;sy=(sh-m)/2;sw=sh=m;}
+    let max=cat==='ball'?180:cat==='acc'?240:520,out='';
+    for(let tries=0;tries<6;tries++){const k=Math.min(1,max/Math.max(sw,sh)),cw=Math.max(1,Math.round(sw*k)),ch=Math.max(1,Math.round(sh*k)),cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+      cv.getContext('2d').drawImage(im,sx,sy,sw,sh,0,0,cw,ch);out=cv.toDataURL('image/webp',.86);if(!out.startsWith('data:image/webp'))out=cv.toDataURL('image/png');if(out.length<190000)break;max=Math.round(max*.75);}
+    out.length<190000?res(out):rej(new Error('too big'));};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('bad'));};im.src=u;});}
+function renderAdmItems(b){const A=admIt,mine=ITEMS.filter(i=>i.unlock&&i.unlock.custom),TN={acc:'Hat / accessory',ball:'Ball',banner:'Banner'};
+  b.innerHTML='<div class="adm"><div class="admside">'+admTabs()+'<div class="admform">'+
+    '<label>Type</label><div class="admseg">'+['acc','ball','banner'].map(k=>'<button data-ic="'+k+'" aria-pressed="'+(A.cat===k)+'">'+TN[k]+'</button>').join('')+'</div>'+
+    '<label>Name</label><input id="aiN" maxlength="30" placeholder="e.g. Golden halo">'+
+    '<label>Rarity</label><div class="admseg">'+['common','rare','epic','legendary'].map(k=>'<button data-ir="'+k+'" aria-pressed="'+(A.r===k)+'" style="color:'+RAR[k][1]+'">'+RAR[k][0]+'</button>').join('')+'</div>'+
+    '<label>Picture</label><label class="admfile"><input type="file" id="aiF" accept="image/png,image/jpeg,image/webp,image/gif"><span>'+(A.img?'✓ Picture ready · change':'Choose a picture…')+'</span></label>'+
+    (A.cat==='acc'?'<label>Where it goes</label><div class="admseg"><button data-ip="head" aria-pressed="'+(A.pos==='head')+'">On the head</button><button data-ip="face" aria-pressed="'+(A.pos==='face')+'">On the face</button></div>'+
+      '<label>Size <em id="aiSv">'+Math.round(A.s*100)+'%</em></label><input type="range" id="aiS" min="40" max="300" value="'+Math.round(A.s*100)+'">'+
+      '<label>Height <em id="aiYv">'+Math.round(A.y*100)+'</em></label><input type="range" id="aiY" min="-150" max="150" value="'+Math.round(A.y*100)+'">':'')+
+    (A.cat==='acc'?'<p class="acnote">Tip: a PNG with a see-through background looks best.</p>':'')+
+    '</div></div>'+
+    '<div class="admmain"><div class="admpv"><canvas id="aiPv" width="480" height="360"></canvas><small>Preview</small></div><div class="admcreate"><p class="acstat'+(admItMsg.startsWith('!')?' bad':'')+'" id="aiMsg">'+esc(admItMsg.replace(/^!/,''))+'</p><button class="item go2" id="aiGo"'+(A.img?'':' disabled')+'>Create item</button></div><h4 class="admh4">Your custom items <em>'+mine.length+'</em></h4><div class="admitems">'+
+    (mine.length?mine.map(i=>'<div class="admit" style="--rc:'+RAR[i.r][1]+'"><canvas width="160" height="120" data-ci="'+i.id+'"></canvas><b>'+esc(i.name)+'</b><small>'+TN[i.cat]+' · '+RAR[i.r][0]+'</small><button data-idel="'+i.id+'">Delete</button></div>').join(''):'<p class="acstat">No custom items yet. Make one on the left.</p>')+'</div></div></div>';
+  admTabsWire(b);
+  const nm=document.getElementById('aiN');nm.value=A.name;nm.addEventListener('keydown',e=>e.stopPropagation());nm.oninput=()=>{A.name=nm.value;};
+  const pv=()=>{const cv=document.getElementById('aiPv'),g=cv.getContext('2d');g.clearRect(0,0,cv.width,cv.height);if(!A.img||!CU[-1])return;CU[-1].o={pos:A.pos,s:A.s,y:A.y};
+    const it=A.cat==='ball'?{cat:'ball',v:{img:-1,b:'#fff',p:'#222'}}:{cat:A.cat,v:'img:-1'};if(A.cat==='acc'){const o=document.createElement('canvas');o.width=o.height=200;itemPreview(o,it,1);fitCv(g,cv.width,cv.height,o,.06,4);}else itemPreview(cv,it,1);};
+  b.querySelectorAll('[data-ic]').forEach(x=>x.onclick=()=>{A.cat=x.dataset.ic;A.img=null;delete CU[-1];admItMsg='';renderAcct();});
+  b.querySelectorAll('[data-ir]').forEach(x=>x.onclick=()=>{A.r=x.dataset.ir;b.querySelectorAll('[data-ir]').forEach(y=>y.setAttribute('aria-pressed',y===x));});
+  b.querySelectorAll('[data-ip]').forEach(x=>x.onclick=()=>{A.pos=x.dataset.ip;b.querySelectorAll('[data-ip]').forEach(y=>y.setAttribute('aria-pressed',y===x));pv();});
+  const sS=document.getElementById('aiS'),sY=document.getElementById('aiY');
+  if(sS)sS.oninput=()=>{A.s=+sS.value/100;document.getElementById('aiSv').textContent=sS.value+'%';pv();};
+  if(sY)sY.oninput=()=>{A.y=+sY.value/100;document.getElementById('aiYv').textContent=sY.value;pv();};
+  document.getElementById('aiF').onchange=async e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const m=document.getElementById('aiMsg');m.className='acstat';m.textContent='Loading picture…';
+    try{A.img=await admPrepImg(f,A.cat);const im=new Image();im.onload=()=>{CU[-1]={im,o:{pos:A.pos,s:A.s,y:A.y},cat:A.cat};admItMsg='';renderAcct();};im.src=A.img;}
+    catch(err){A.img=null;m.className='acstat bad';m.textContent='That picture couldn\'t be used. Try a smaller PNG or JPG.';}};
+  document.getElementById('aiGo').onclick=async()=>{const m=document.getElementById('aiMsg'),go=document.getElementById('aiGo');if(!A.name.trim()){m.className='acstat bad';m.textContent='Give it a name first.';return;}
+    go.disabled=true;m.className='acstat';m.textContent='Creating…';let r;
+    try{r=await rpc('v1s_admin_item_create',{p_token:ACCT.t,p_cat:A.cat,p_name:A.name.trim(),p_r:A.r,p_img:A.img,p_opt:{pos:A.pos,s:A.s,y:A.y}});}catch(e){r={error:'Couldn\'t reach the server.'};}
+    if(!r||r.error){admItMsg='!'+((r&&r.error)||'Something went wrong');renderAcct();return;}
+    await cuLoad();await inboxPoll();admIt={cat:A.cat,name:'',r:A.r,img:null,pos:'head',s:1,y:0};delete CU[-1];admItMsg='Created! It\'s in your Locker now. Give it to others from their page in the Players view.';renderAcct();};
+  b.querySelectorAll('[data-idel]').forEach(x=>x.onclick=async()=>{if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Sure?';return;}const id=+x.dataset.idel.slice(3);
+    try{await rpc('v1s_admin_item_delete',{p_token:ACCT.t,p_id:id});}catch(e){}const k=ITEMS.findIndex(i=>i.id===x.dataset.idel);if(k>=0)ITEMS.splice(k,1);delete CU[id];admItMsg='Deleted.';renderAcct();});
+  b.querySelectorAll('canvas[data-ci]').forEach(cv=>{const it=ITEMS.find(i=>i.id===cv.dataset.ci);if(it)itemPreview(cv,it);});
+  pv();}
+
 /* ---------- admin panel (server checks the account is an admin) ---------- */
-let admQ='',admSel=null,admMsg='',admList=null,admStats=null;
+let admQ='',admSel=null,admMsg='',admList=null,admStats=null,admView='p',admIt={cat:'acc',name:'',r:'rare',img:null,pos:'head',s:1,y:0},admItMsg='';
 async function admLoad(){const r=await rpc('v1s_admin_players',{p_token:ACCT.t,p_q:admQ});if(!r||r.error){admList=[];return r&&r.error;}admList=Array.isArray(r.list)?r.list:[];admStats=r;return null;}
 async function renderAdmin(b){if(!ACCT||!ACCT.admin){acTab=0;renderAcct();return;}
+  if(admView==='i'){renderAdmItems(b);return;}
   b.innerHTML='<p class="acstat">Loading…</p>';const err=await admLoad();if(acTab!==5)return;if(err){b.innerHTML='<p class="acstat bad">'+(err==='not_admin'?'This account isn\'t an admin.':esc(err))+'</p>';return;}
   const S=admStats||{},sel=admList.find(p=>admSel&&p.u.toLowerCase()===admSel.toLowerCase())||null,ago=t=>{if(!t)return '–';const m=(Date.now()-new Date(t))/60000;return m<2?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago';};
-  b.innerHTML='<div class="adm"><div class="admside"><div class="admstats"><div><small>Accounts</small><b>'+num(S.total)+'</b></div><div><small>Active today</small><b>'+num(S.active)+'</b></div><div><small>Banned</small><b>'+num(S.banned)+'</b></div></div>'+
+  b.innerHTML='<div class="adm"><div class="admside">'+admTabs()+'<div class="admstats"><div><small>Accounts</small><b>'+num(S.total)+'</b></div><div><small>Active today</small><b>'+num(S.active)+'</b></div><div><small>Banned</small><b>'+num(S.banned)+'</b></div></div>'+
     '<form id="admS"><input id="admQ" placeholder="Search players" maxlength="16" spellcheck="false" autocomplete="off"></form><div class="admlist">'+
     (admList.length?admList.map(p=>'<button data-au="'+esc(p.u)+'" aria-pressed="'+(sel===p)+'"><b>'+(p.admin?'★ ':'')+esc(p.u)+'</b><small>Lv '+num(p.lvl)+' · '+num(p.coins).toLocaleString()+' coins · '+ago(p.seen)+'</small>'+(p.ban?'<em>Banned</em>':'')+'</button>').join(''):'<p class="acstat">No players found.</p>')+'</div></div><div class="admmain" id="admMain"></div></div>';
   const q=document.getElementById('admQ');q.value=admQ;q.addEventListener('keydown',e=>e.stopPropagation());
   document.getElementById('admS').onsubmit=e=>{e.preventDefault();admQ=q.value.trim();renderAcct();};
-  b.querySelectorAll('[data-au]').forEach(x=>x.onclick=()=>{admSel=x.dataset.au;admMsg='';renderAcct();});
+  b.querySelectorAll('[data-au]').forEach(x=>x.onclick=()=>{admSel=x.dataset.au;admMsg='';renderAcct();});admTabsWire(b);
   const m=document.getElementById('admMain');
   if(!sel){m.innerHTML='<div class="admempty"><h3>Admin panel</h3><p>Pick a player on the left to give them coins, items or levels, ban them, rename them, reset their password or delete their account.</p><p class="acnote">Gifts arrive within about 20 seconds if they\'re playing, or the next time they open the game.</p></div>';return;}
   const p=sel,banTxt=p.ban?(new Date(p.ban).getFullYear()>2100?'Banned forever':'Banned until '+new Date(p.ban).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+(p.why?' · '+esc(p.why):''):'';
@@ -3657,7 +3720,7 @@ async function renderAdmin(b){if(!ACCT||!ACCT.admin){acTab=0;renderAcct();return
     '<div class="admgrid">'+
     '<div class="admcard"><h4>Coins</h4><div class="admrow"><input id="aCoins" type="number" placeholder="Amount" min="1"><button data-a="give">Give</button><button data-a="take">Take</button></div><div class="admrow"><button data-a="zero">Set to 0</button></div></div>'+
     '<div class="admcard"><h4>Level</h4><div class="admrow"><input id="aLvl" type="number" placeholder="Level" min="1" max="999"><button data-a="lvl">Set level</button></div></div>'+
-    '<div class="admcard"><h4>Items</h4><div class="admrow"><button data-a="all">Give every item</button><button data-a="ex">Give all Daily Shop items</button><button data-a="season">Max season pass</button></div></div>'+
+    '<div class="admcard"><h4>Items</h4><div class="admrow"><button data-a="all">Give every item</button><button data-a="ex">Give all Daily Shop items</button><button data-a="season">Max season pass</button></div>'+(ITEMS.some(i=>i.unlock&&i.unlock.custom)?'<div class="admrow"><select id="aCu">'+ITEMS.filter(i=>i.unlock&&i.unlock.custom).map(i=>'<option value="'+i.id+'">'+esc(i.name)+'</option>').join('')+'</select><button data-a="cu">Give custom item</button></div>':'')+'</div>'+
     (p.admin?'':'<div class="admcard"><h4>Ban</h4><div class="admrow"><input id="aWhy" placeholder="Reason (optional)" maxlength="120"></div><div class="admrow">'+(p.ban?'<button data-a="unban" class="go">Unban</button>':'')+'<button data-a="b1">1 hour</button><button data-a="b24">1 day</button><button data-a="b168">7 days</button><button data-a="bF" class="x">Forever</button></div></div>')+
     '<div class="admcard"><h4>Rename</h4><div class="admrow"><input id="aName" placeholder="New username" maxlength="16"><button data-a="ren">Rename</button></div></div>'+
     '<div class="admcard"><h4>Password</h4><div class="admrow"><input id="aPass" placeholder="New password (6+)" maxlength="72"><button data-a="pw">Set password</button></div></div>'+
@@ -3672,13 +3735,14 @@ async function renderAdmin(b){if(!ACCT||!ACCT.admin){acTab=0;renderAcct();return
       else if(a==='lvl'){const l=Math.floor(+val('aLvl'));if(!(l>=1&&l<=999)){admMsg='!Type a level from 1 to 999.';return renderAcct();}r=await rpc('v1s_admin_grant',{p_token:ACCT.t,p_user:p.u,p_kind:'lvl',p_data:{lvl:l}});ok='Setting '+p.u+' to level '+l+'.';}
       else if(a==='all'||a==='ex'){r=await rpc('v1s_admin_grant',{p_token:ACCT.t,p_user:p.u,p_kind:'items',p_data:a==='all'?{all:true}:{ex:true}});ok='Sending '+(a==='all'?'every item':'all Daily Shop items')+' to '+p.u+'.';}
       else if(a==='season'){r=await rpc('v1s_admin_grant',{p_token:ACCT.t,p_user:p.u,p_kind:'season',p_data:{}});ok='Maxing '+p.u+'\'s season pass.';}
+      else if(a==='cu'){const id=val('aCu'),it=ITEMS.find(i=>i.id===id);r=await rpc('v1s_admin_grant',{p_token:ACCT.t,p_user:p.u,p_kind:'items',p_data:{ids:[id]}});ok='Sending '+(it?it.name:'the item')+' to '+p.u+'.';}
       else if(a==='unban'){r=await rpc('v1s_admin_ban',{p_token:ACCT.t,p_user:p.u,p_hours:0,p_reason:null});ok=p.u+' is unbanned.';}
       else if(a[0]==='b'){const h=a==='bF'?876000:+a.slice(1);if(!x.dataset.sure){x.dataset.sure=1;x.textContent='Tap again to ban';return;}r=await rpc('v1s_admin_ban',{p_token:ACCT.t,p_user:p.u,p_hours:h,p_reason:val('aWhy')});ok=p.u+' is banned '+({b1:'for 1 hour',b24:'for 1 day',b168:'for 7 days',bF:'forever'})[a]+'. They\'ve been signed out.';}
       else if(a==='ren'){const nn=val('aName');r=await rpc('v1s_admin_rename',{p_token:ACCT.t,p_user:p.u,p_new:nn});if(r&&r.ok){ok=p.u+' is now '+r.u+'.';admSel=r.u;}}
       else if(a==='pw'){r=await rpc('v1s_admin_password',{p_token:ACCT.t,p_user:p.u,p_pass:val('aPass')});ok='Password changed. '+p.u+' has been signed out and must use the new one.';}
       else if(a==='del'){if(x.dataset.sure!=='2'){x.dataset.sure=x.dataset.sure?'2':'1';x.textContent=x.dataset.sure==='1'?'Are you sure?':'Tap once more to delete forever';return;}r=await rpc('v1s_admin_delete',{p_token:ACCT.t,p_user:p.u});ok=p.u+' was deleted.';admSel=null;}
     }catch(e){r={error:'Couldn\'t reach the server.'};}
-    admMsg=r&&r.ok?(ok+(['give','take','zero','lvl','all','ex','season'].includes(a)?' It arrives next time they\'re online.':'')):'!'+((r&&r.error)||'Something went wrong');renderAcct();});
+    admMsg=r&&r.ok?(ok+(['give','take','zero','lvl','all','ex','season','cu'].includes(a)?' It arrives next time they\'re online.':'')):'!'+((r&&r.error)||'Something went wrong');renderAcct();});
 }
 
 let acPeriod=0,acWk='w',FR=[],frMsg='',invSeen={};
@@ -4472,7 +4536,16 @@ const owns=it=>it.price===0&&!it.unlock||PROF.owned[it.id]||(it.unlock&&!it.unlo
   for(let i=0;i<16;i++){const a=P[(i*13+9)%L],b=P[(i*7+30)%L],c2=P[(i*17+1)%L];add('stad','xg_st'+i,a[0]+' '+SN[i%SN.length],'xt:'+SB[i%SB.length]+':'+a[1]+':'+b[1]+':'+c2[1]);}
   ['raiseroof','starjump','boxer','chicken','bunny','helicopter','surf','rocket','lightning','pointfans'].forEach((k,i)=>add('cele','xg_ce'+i,CNAME[k].replace('!',''),k));
   ITEMS.push(...out);})();
-const vis=it=>!(it.unlock&&it.unlock.daily)||owns(it);
+const vis=it=>!(it.unlock&&(it.unlock.daily||it.unlock.custom))||owns(it);
+/* custom image items made in the admin panel (website only) */
+const CU={};let cuDirty=false;
+function cuImg(id){const q=CU[id];return q&&q.im&&q.im.complete&&q.im.naturalWidth?q.im:null;}
+function cuAdd(L){for(const x of L||[]){if(!x||!Number.isInteger(x.id)||!['acc','ball','banner'].includes(x.cat)||typeof x.img!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(x.img))continue;
+  const id='cu_'+x.id;if(ITEMS.some(i=>i.id===id))continue;const im=new Image();im.onload=()=>{cuDirty=true;};im.src=x.img;const o=x.o&&typeof x.o==='object'?x.o:{};
+  CU[x.id]={im,o:{pos:o.pos==='face'?'face':'head',s:Math.min(3,Math.max(.4,+o.s||1)),y:Math.min(1.5,Math.max(-1.5,+o.y||0))},cat:x.cat};
+  ITEMS.push({cat:x.cat,id,name:String(x.name||'Custom').slice(0,30),r:['common','rare','epic','legendary'].includes(x.r)?x.r:'common',price:0,v:x.cat==='ball'?{img:x.id,b:'#ffffff',p:'#222222'}:'img:'+x.id,unlock:{custom:1}});}}
+async function cuLoad(){if(!HOSTED)return;try{const L=await rpc('v1s_custom_items',{});if(Array.isArray(L)){cuAdd(L);cuDirty=true;}}catch(e){}}
+setInterval(()=>{if(!cuDirty)return;cuDirty=false;try{if(!document.getElementById('sLock').hidden)renderLock();}catch(e){}try{computeKits();}catch(e){}},700);
 const bootC=b=>typeof b==='string'?b.split('|')[0]:b;
 const hairC=h=>h==='rainbow'?'hsl('+((performance.now()/12)%360|0)+',85%,55%)':h;
 function dsDay(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
@@ -4496,7 +4569,11 @@ function myLook(i,st){
   if(!lookOn()||i!==myIdx())return {};const o={},bt=eqv('boots'),hs=eqv('hair'),hc=eqv('colour'),acc=eqv('acc');
   const career=crOn&&cr&&st&&st.me;if(bt&&!career)o.boot=bt;if(hs&&!career)o.hs=hs;if(hc&&!career)o.hair=hc;if(acc)o.acc=acc;return o;}catch(e){return {};}
 }
+function drawImgAcc(id,hx,hy,hr,f){const q=CU[id],im=cuImg(id);if(!im)return;const o=q.o,ar=im.naturalHeight/im.naturalWidth;
+  const w=(o.pos==='face'?hr*2:hr*2.2)*o.s,h=w*ar,top=o.pos==='face'?hy-h/2-o.y*hr:hy-hr*.55-h-o.y*hr;
+  c.save();c.translate(hx,0);c.scale(f<0?-1:1,1);c.drawImage(im,-w/2,top,w,h);c.restore();}
 function drawAcc(a,hx,hy,hr,f){
+  if(typeof a==='string'&&a.startsWith('img:')){drawImgAcc(+a.slice(4),hx,hy,hr,f);return;}
   let col=null;if(a.includes(':')&&!a.startsWith('hb:'))[a,col]=a.split(':');
   c.save();
   if(a.startsWith('hb:')){c.beginPath();c.arc(hx,hy,hr,0,7);c.clip();c.fillStyle=a.slice(3);c.fillRect(hx-hr-2,hy-hr*.62,hr*2+4,hr*.2);c.fillStyle='rgba(0,0,0,.15)';c.fillRect(hx-hr-2,hy-hr*.45,hr*2+4,hr*.04);}
@@ -4574,6 +4651,7 @@ let shopCat='boots';
 
 /* ---------- profile banners ---------- */
 function drawBanner(g,w,h,v){
+  if(typeof v==='string'&&v.startsWith('img:')){g.fillStyle='#0b1628';g.fillRect(0,0,w,h);const im=cuImg(+v.slice(4));if(im){const k=Math.max(w/im.naturalWidth,h/im.naturalHeight),iw=im.naturalWidth*k,ih=im.naturalHeight*k;g.drawImage(im,(w-iw)/2,(h-ih)/2,iw,ih);}return;}
   const lg=(a,b,c2)=>{const gr=g.createLinearGradient(0,0,w,h);gr.addColorStop(0,a);if(c2){gr.addColorStop(.5,b);gr.addColorStop(1,c2);}else gr.addColorStop(1,b);return gr;};
   g.save();
   if(v==='check'){g.fillStyle='#1c2b44';g.fillRect(0,0,w,h);g.fillStyle='#24395a';const s=Math.max(12,h/8);for(let y=0;y<h;y+=s)for(let x=((y/s)%2)*s;x<w;x+=2*s)g.fillRect(x,y,s,s);}
@@ -4628,6 +4706,7 @@ function itemPreview(cv,it,onP){
     const cur={hs:eqv('hair'),hair:eqv('colour'),acc:eqv('acc'),boot:eqv('boots')};for(const k in cur)if(cur[k]&&!(k in look))look[k]=cur[k];
     if(look.hs)st.hs=look.hs;if(look.hair)st.hair=look.hair;if(look.boot)st.boot=look.boot;st.look={acc:look.acc};preview(cv,t0,st,1);return;}
   if(it.cat==='kit'){g.fillStyle=it.v||C[PROF.fav!=null?PROF.fav:teams[0]].kit;g.beginPath();g.moveTo(w*.3,h*.2);g.lineTo(w*.42,h*.14);g.quadraticCurveTo(w*.5,h*.24,w*.58,h*.14);g.lineTo(w*.7,h*.2);g.lineTo(w*.86,h*.36);g.lineTo(w*.76,h*.46);g.lineTo(w*.7,h*.4);g.lineTo(w*.7,h*.86);g.lineTo(w*.3,h*.86);g.lineTo(w*.3,h*.4);g.lineTo(w*.24,h*.46);g.lineTo(w*.14,h*.36);g.closePath();g.fill();g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=2;g.stroke();return;}
+  if(it.cat==='ball'&&it.v&&it.v.img!=null){const r=Math.min(w,h)*.38,im=cuImg(it.v.img);g.save();g.beginPath();g.arc(w/2,h/2,r,0,7);g.clip();if(im)g.drawImage(im,w/2-r,h/2-r,2*r,2*r);else{g.fillStyle='#fff';g.fill();}g.restore();g.strokeStyle='#333';g.lineWidth=2;g.beginPath();g.arc(w/2,h/2,r,0,7);g.stroke();return;}
   if(it.cat==='ball'){const r=w*.3,o=c;c=g;g.save();g.translate(w/2,h/2);circ(0,0,r,it.v.b,'#333');if(it.v.plain){g.restore();c=o;return;}g.fillStyle=it.v.p;g.beginPath();for(let i=0;i<5;i++){const a=-Math.PI/2+i*Math.PI*2/5;g.lineTo(Math.cos(a)*r*.38,Math.sin(a)*r*.38);}g.fill();
     for(let k=0;k<5;k++){const a=Math.PI/2+k*Math.PI*2/5;g.beginPath();g.arc(Math.cos(a)*r*.85,Math.sin(a)*r*.85,r*.22,0,7);g.fill();}g.restore();c=o;return;}
   if(it.cat==='cele'){const t0=PROF.fav!=null?PROF.fav:teams[0],st=Object.assign({},roster(t0)[0]),hs=eqv('hair'),hc=eqv('colour'),bt=eqv('boots');if(hs)st.hs=hs;if(hc)st.hair=hc;if(bt)st.boot=bt;st.look={acc:eqv('acc')};const o=document.createElement('canvas');o.width=o.height=160;preview(o,t0,st,1,CPOSE[it.v]);g.clearRect(0,0,w,h);fitCv(g,w,h,o,.08,3);return;}
@@ -4647,9 +4726,9 @@ const LOCKSVG='<svg viewBox="0 0 24 24" class="lk-lock"><path d="M7 10V7a5 5 0 0
 let shopSel={},shopFilter=0,achFilter=0;
 const RO={common:0,rare:1,epic:2,legendary:3};
 function shopList(cat){return ITEMS.filter(it=>it.cat===cat&&vis(it)).map((it,k)=>[it,k]).sort((a,b)=>(RO[a[0].r]-RO[b[0].r])||((a[0].price===0&&!a[0].unlock?-1:0)-(b[0].price===0&&!b[0].unlock?-1:0))||a[1]-b[1]).map(q=>q[0]);}
-function lockTxt(it){return it.unlock.daily?'Only in the Daily Shop':it.unlock.lvl?'Reach level '+it.unlock.lvl:it.unlock.sp?'Season pass tier '+it.unlock.sp:'Achievement: '+ACH.find(a=>a[0]===it.unlock.ach)[1];}
+function lockTxt(it){return it.unlock.custom?'Custom item from an admin':it.unlock.daily?'Only in the Daily Shop':it.unlock.lvl?'Reach level '+it.unlock.lvl:it.unlock.sp?'Season pass tier '+it.unlock.sp:'Achievement: '+ACH.find(a=>a[0]===it.unlock.ach)[1];}
 function itemTag(it,cur){const own=owns(it);if(isEq(it))return '<span class="lktag eqd">✓ Equipped</span>';if(own)return '<span class="lktag own">Owned</span>';
-  if(it.unlock)return '<span class="lktag lck">'+LOCKSVG+(it.unlock.daily?'Daily shop':it.unlock.lvl?'Lv '+it.unlock.lvl:it.unlock.sp?'Season '+it.unlock.sp:'Achievement')+'</span>';return '<span class="lktag pr'+(PROF.coins>=it.price?'':' poor')+'"><i class="cn"></i>'+it.price+'</span>';}
+  if(it.unlock)return '<span class="lktag lck">'+LOCKSVG+(it.unlock.custom?'Custom':it.unlock.daily?'Daily shop':it.unlock.lvl?'Lv '+it.unlock.lvl:it.unlock.sp?'Season '+it.unlock.sp:'Achievement')+'</span>';return '<span class="lktag pr'+(PROF.coins>=it.price?'':' poor')+'"><i class="cn"></i>'+it.price+'</span>';}
 function renderShop(body){if(!CATS.some(c=>c[0]===shopCat))shopCat='boots';itemAch();
   const all=shopList(shopCat),cur=eqItem(shopCat).id,list=all.filter(it=>shopFilter===0||(shopFilter===1?owns(it):!owns(it)));
   if(!shopSel[shopCat]||!all.some(i=>i.id===shopSel[shopCat]))shopSel[shopCat]=cur;
