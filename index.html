@@ -1985,7 +1985,7 @@ function ctfTick(){if(!CTF||state!=='play')return;if(FLAGS.length!==2)ctfReset()
     for(const p of P){if(p.stun>0||Math.abs(p.x-f.x)>40||p.z>90)continue;
       if(p.i===s){if(f.st===2){f.st=0;f.x=flagHome(s);msg='FLAG SAVED!';msgT=0;sfx.up();}}
       else if(!FLAGS.some(g=>g.st===1&&g.by===p.i)){f.st=1;f.by=p.i;msg='FLAG TAKEN!';msgT=0;sfx.up();say('chance',{p:p.nick});break;}}}}
-function drawFlag(x,z,col,wave,carried){const [bx,by]=pr(x,MID-6,z),h=carried?62:96,t=performance.now()/170+wave;
+function drawCtfFlag(x,z,col,wave,carried){const [bx,by]=pr(x,MID-6,z),h=carried?62:96,t=performance.now()/170+wave;
   c.save();c.strokeStyle='#e9edf2';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(bx,by);c.lineTo(bx,by-h);c.stroke();
   c.fillStyle='#ffd23f';c.beginPath();c.arc(bx,by-h,4.5,0,7);c.fill();
   c.beginPath();c.moveTo(bx,by-h+4);for(let i=0;i<=8;i++){const u=i/8;c.lineTo(bx+u*46,by-h+4+Math.sin(t+u*4)*4*u);}for(let i=8;i>=0;i--){const u=i/8;c.lineTo(bx+u*46,by-h+32+Math.sin(t+u*4)*4*u);}c.closePath();
@@ -1994,8 +1994,8 @@ function drawFlag(x,z,col,wave,carried){const [bx,by]=pr(x,MID-6,z),h=carried?62
 function ctfDraw(){if(!CTF||FLAGS.length!==2)return;for(let s=0;s<2;s++){const f=FLAGS[s],col=KIT[s]||(s?'#3b6cf5':'#e5484d'),hx=flagHome(s);
   // home pad
   const [cx,cy,ex,ey]=gEll(hx,54);c.save();c.strokeStyle=col;c.globalAlpha=.8;c.lineWidth=4;c.setLineDash([8,6]);c.beginPath();c.ellipse(cx,cy,ex,ey,0,0,7);c.stroke();c.setLineDash([]);c.globalAlpha=.22;c.fillStyle=col;c.fill();c.restore();
-  if(f.st===0)drawFlag(hx,0,col,s);else if(f.st===2){drawFlag(f.x,0,col,s);const [x,y]=pr(f.x,MID,0);c.save();c.font='900 14px Play,Arial,sans-serif';c.textAlign='center';c.fillStyle='#fff';c.strokeStyle='rgba(8,18,34,.85)';c.lineWidth=4;const tx=Math.ceil(f.t/60)+'';c.strokeText(tx,x,y+22);c.fillText(tx,x,y+22);c.restore();}
-  else{const p=P[f.by];if(p)drawFlag(p.x-p.face*10,p.z+p.hz+p.hr*.2,col,s,1);}}}
+  if(f.st===0)drawCtfFlag(hx,0,col,s);else if(f.st===2){drawCtfFlag(f.x,0,col,s);const [x,y]=pr(f.x,MID,0);c.save();c.font='900 14px Play,Arial,sans-serif';c.textAlign='center';c.fillStyle='#fff';c.strokeStyle='rgba(8,18,34,.85)';c.lineWidth=4;const tx=Math.ceil(f.t/60)+'';c.strokeText(tx,x,y+22);c.fillText(tx,x,y+22);c.restore();}
+  else{const p=P[f.by];if(p)drawCtfFlag(p.x-p.face*10,p.z+p.hz+p.hr*.2,col,s,1);}}}
 function ctfHud(){if(!CTF||FLAGS.length!==2)return;c.save();c.font='800 13px Nunito,Arial,sans-serif';c.textBaseline='middle';
   [0,1].forEach(s=>{const f=FLAGS[s],tx=cd2(teams[s])+' flag · '+(f.st===0?'Safe':f.st===1?'Taken!':'Dropped'),w=c.measureText(tx).width+34,x=16,y=(NET?104:78)+s*30;
     c.fillStyle='rgba(8,18,34,.85)';rr(x,y-13,w,26,13);c.fill();c.fillStyle=KIT[s]||'#fff';c.beginPath();c.arc(x+14,y,6,0,7);c.fill();c.fillStyle=f.st===0?'#fff':'#ffb347';c.textAlign='left';c.fillText(tx,x+26,y);});c.restore();}
