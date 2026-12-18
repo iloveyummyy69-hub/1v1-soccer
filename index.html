@@ -2779,7 +2779,14 @@ const cpuSync=()=>{document.getElementById('sTeam').classList.toggle('cpu',cpu);
 seg('opp',v=>{cpu=!!v;cpuSync();});
 document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.c;ch[k]=!ch[k];b.setAttribute('aria-pressed',ch[k]);kickoff();}));
 document.getElementById('start').addEventListener('click',startMatch);
-document.getElementById('again').addEventListener('click',startMatch);
+document.getElementById('again').addEventListener('click',e=>{if(!NET)return;e.stopImmediatePropagation();if(NET.role==='spec')return;NET.rmMe=NET.mid;NET.r.presence({rm:NET.mid}).catch(()=>{});netRmTick();},true);
+document.getElementById('again').addEventListener('click',()=>{if(!NET)startMatch();});
+function netRmTick(){const b=document.getElementById('again');if(!NET){if(b.textContent!=='Rematch'){b.textContent='Rematch';b.disabled=false;b.classList.remove('go2');}return;}if(state!=='over'||NET.role==='spec')return;if(NET.msg==='opponent left'){b.hidden=true;return;}
+  const op=NET.role==='host'?NET.r.peers().find(p=>p.peer===NET.gp):NET.r.peers().find(p=>!p.sameTab&&p.presence&&p.presence.role==='host');
+  const me=NET.rmMe===NET.mid,them=!!(op&&op.presence&&op.presence.rm===NET.mid);
+  b.hidden=false;b.disabled=me;b.textContent=me?(them?'Starting…':'Waiting for opponent…'):(them?'Accept rematch ✓':'Rematch');b.classList.toggle('go2',them&&!me);
+  if(NET.role==='host'&&me&&them){NET.rmMe=-1;startMatch();}}
+setInterval(netRmTick,300);
 document.getElementById('resume').addEventListener('click',resume);
 document.getElementById('quit').addEventListener('click',abandon);
 document.querySelector('.mbtn.go').addEventListener('click',()=>{wc=null;crOn=false;wcKO=false;DAILY=null;});
