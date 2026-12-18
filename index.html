@@ -2985,19 +2985,63 @@ function draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts){
   feat(()=>ell(hx0+r*1.0,hy0-r*.05,0,r*.17,r*.15,r*.13,t.skin,7,4),hx0+r,hy0,0);
   const mo=p.cele?[r*.08,r*.17,r*.22,'#7a1f1f']:p.sad?[r*.05,r*.04,r*.18,'#5a2a1a']:[r*.05,r*.035,r*.2,'#5a2a1a'];
   feat(()=>ell(hx0+r*.86,hy0-r*.42,0,mo[0]+r*.04,mo[1],mo[2],mo[3],7,4),hx0+r,hy0-r*.45,0);
-  // hair
+  // hair: a shell over the head with a smooth hairline, shaped per style
   const ACC3=(Array.isArray(t.acc)?t.acc:[t.acc]).filter(x=>typeof x==='string'&&x&&!x.startsWith('img:')),HATON=ACC3.some(x=>/^(cap|beanie|tophat|cowboy|santa|wizard|viking|pirate|chef|bandana)/.test(x));
-  const hs=t.hs||'short',hcol=hairC(t.hair)||'#3b2416',hair=(fn,x,y,z)=>{fn();parts[parts.length-1].d=hd.d+(x==null||facing(x,y,z)>-.1?20:-20);};
+  const HCUT={cap:.22,beanie:.14,bandana:.24,tophat:.64,cowboy:.56,wizard:.62,pirate:.62,chef:.52,santa:.5,viking:.06},hatCut=Math.max(-1,...ACC3.map(x=>HCUT[x.split(':')[0]]??-1));
+  const hs=t.hs||'short',hcol=hairC(t.hair)||'#3b2416',hdark=shd(hcol,-.28),hair=(fn,x,y,z)=>{const n0=parts.length;fn();const d=hd.d+(x==null||facing(x,y,z)>-.1?20:-20);for(let i=n0;i<parts.length;i++)parts[i].d=d;};
+  const lerpT=(T,v)=>{v=Math.abs(v);for(let i=1;i<T.length;i++)if(v<=T[i][0]){const a=T[i-1],b=T[i],u=(v-a[0])/(b[0]-a[0]),s2=u*u*(3-2*u);return a[1]+(b[1]-a[1])*s2;}return T[T.length-1][1];};
+  // hairline: lowest height (as a fraction of the head radius) the hair reaches at each angle around the head (0 = straight ahead)
+  const LINE={short:[[0,.44],[28,.33],[52,.2],[72,-.12],[84,.1],[96,.12],[112,-.25],[140,-.5],[180,-.58]],
+    buzz:[[0,.5],[30,.38],[55,.26],[72,0],[85,.18],[100,.18],[118,-.15],[150,-.4],[180,-.48]],
+    bowl:[[0,.2],[60,.16],[80,.12],[100,.12],[130,-.1],[180,-.25]],
+    big:[[0,.52],[35,.42],[60,.32],[85,.24],[105,.05],[140,-.35],[180,-.55]],
+    long:[[0,.44],[28,.34],[55,.2],[75,-.25],[100,-.45],[140,-.62],[180,-.7]]};
+  const shell=(R,line,o)=>{o=o||{};const cy=hy0+(o.dy||0)*r,cx=hx0+(o.dx||0)*r,nu=(o.nu||26)*Q,nv=(o.nv||9)*Q,top=HATON?Math.asin(Math.min(.95,hatCut+.04)):Math.PI/2;
+    const yminAt=f=>o.lineFn?o.lineFn(f,lerpT(line,f*180/Math.PI)):lerpT(line,f*180/Math.PI),P2=[],N2=[];
+    for(let i=0;i<=nu;i++){const ph=i/nu*Math.PI*2-Math.PI,ym=Math.max(-.98,yminAt(ph)),emin=Math.asin(Math.min(ym,Math.sin(top)-.02)),row=[],nrow=[];
+      for(let j=0;j<=nv;j++){const e=top-(top-emin)*j/nv;let rr=R*(1+(o.bump?o.bump*Math.sin(ph*7+j*1.7)*Math.sin(e*6+i*.9):0));let px=Math.cos(e)*Math.cos(ph)*rr,py=Math.sin(e)*rr,pz=Math.cos(e)*Math.sin(ph)*rr*(o.sz||1);
+        let nn=[Math.cos(e)*Math.cos(ph),Math.sin(e),Math.cos(e)*Math.sin(ph)];if(o.flat&&py>o.flat*R){py=o.flat*R+(py-o.flat*R)*.12;nn=norm([nn[0]*.4,1,nn[2]*.4]);}
+        if(o.mask&&!o.mask(ph,e)){row.push(null);nrow.push(null);continue;}row.push([cx+px*r,cy+py*r,pz*r]);nrow.push(nn);}
+      P2.push(row);N2.push(nrow);}
+    part([cx,cy,0]);
+    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=P2[i][j],b=P2[i+1][j],c2=P2[i+1][j+1],d=P2[i][j+1];if(!a||!b||!c2||!d)continue;const ph=(i+.5)/nu*Math.PI*2-Math.PI;
+      const nn=norm([(N2[i][j][0]+N2[i+1][j+1][0]),(N2[i][j][1]+N2[i+1][j+1][1]),(N2[i][j][2]+N2[i+1][j+1][2])]);
+      const cl=o.rows?(Math.floor((Math.sin(ph)*Math.cos(top-(top-.0)*j/nv))*7+20)%2?hcol:hdark):hcol;face([a,b,c2,d],nn,cl,GQ&&[N2[i][j],N2[i+1][j],N2[i+1][j+1],N2[i][j+1]]);}
+    // a thin lip along the hairline so it reads as hair with thickness, not paint
+    for(let i=0;i<nu;i++){const a=P2[i][nv],b=P2[i+1][nv];if(!a||!b)continue;const k=.93,ai=[cx+(a[0]-cx)*k,cy+(a[1]-cy)*k,a[2]*k],bi=[cx+(b[0]-cx)*k,cy+(b[1]-cy)*k,b[2]*k],ph=(i+.5)/nu*Math.PI*2-Math.PI;face([a,b,bi,ai],[Math.cos(ph)*.6,-.8,Math.sin(ph)*.6],hdark);}
+    return P2;};
+  // hair hanging down the back and sides (long hair, mullet): a curtain that follows the head and flares a little
+  const drape=(R,from,to,y0,y1,flare)=>{const n=Math.round(18*Q),m=Math.round(5*Q),cy=hy0;part([hx0-r*.5,cy+((y0+y1)/2)*r,0]);
+    const pt=(i,j)=>{const ph=(from+(to-from)*i/n)*Math.PI/180,y=y0+(y1-y0)*j/m,rr=R*Math.sqrt(Math.max(.15,1-Math.min(.9,y0*y0)))*(1+flare*j/m);return[hx0+Math.cos(ph)*rr*r,cy+y*r,Math.sin(ph)*rr*r];};
+    const nm=i=>{const ph=(from+(to-from)*i/n)*Math.PI/180;return[Math.cos(ph),.1,Math.sin(ph)];};
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++)face([pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1)],norm(nm(i+.5)),hcol,GQ&&[nm(i),nm(i+1),nm(i+1),nm(i)]);
+    for(let i=0;i<n;i++)face([pt(i,m),pt(i+1,m),[pt(i+1,m)[0]*.9+hx0*.1,pt(i+1,m)[1],pt(i+1,m)[2]*.9],[pt(i,m)[0]*.9+hx0*.1,pt(i,m)[1],pt(i,m)[2]*.9]],[0,-1,0],hdark);};
+  const spike=(dx,dy,dz,len,w)=>{const b=[hx0+dx*r*.92,hy0+dy*r*.92,dz*r*.92],tp=[hx0+dx*r*(1.05+len),hy0+dy*r*(1.05+len),dz*r*(1.05+len)];hair(()=>tube(b,tp,r*(w||.24),r*.02,hcol,8),...b);};
+  const blob=(x,y,z,rx,ry,rz,cl)=>hair(()=>ell(hx0+x*r,hy0+y*r,z*r,rx*r,ry*r,rz*r,cl||hcol,12,8),hx0+x*r,hy0+y*r,z*r);
   if(hs!=='bald'){
-    const big=['fuzz','curly','puff','wild','afro'].includes(hs),R=hs==='buzz'?1.03:big?1.22:1.09;
-    hair(()=>ell(hx0-r*.06,hy0+r*(big?.12:.04),0,r*R,r*R,r*R*.98,hcol,14,9,n=>(!HATON||n[1]<.2)&&(n[1]>.5||(n[0]<.55&&n[1]>.3)||(n[0]<.15&&n[1]>-.1)||(n[0]<-.2&&n[1]>-.55)||(['long','mullet','emo','dreads','rows'].includes(hs)&&n[0]<-.1&&n[1]>-.95)||(hs==='bowl'&&n[1]>.05)||(hs==='emo'&&n[0]>0&&n[2]*nz>.1&&n[1]>-.2))));
-    const spike=(dx,dy,dz,len)=>{const b=[hx0+dx*r*.9,hy0+dy*r*.9,dz*r*.9],tp=[hx0+dx*r*(1+len),hy0+dy*r*(1+len),dz*r*(1+len)];hair(()=>tube(b,tp,r*.22,r*.02,hcol,6),...b);};
-    if(!HATON&&['spiky','flame','star','anime','wild'].includes(hs))for(let i=0;i<7;i++){const a=-1+i*.33,u=norm([Math.sin(a)*.8-.15,Math.cos(a)*.9+.2,(i%2?.35:-.35)]);spike(u[0],u[1],u[2],hs==='flame'?.75:.55);}
-    if(!HATON&&hs==='mohawk')for(let i=0;i<6;i++){const a=-.9+i*.38;spike(Math.sin(a),Math.cos(a),0,.55);}
-    if(!HATON&&hs==='quiff')spike(.6,.75,0,.5);
-    if(!HATON&&['bun','topknot'].includes(hs))hair(()=>sph([hx0-r*.2,hy0+r*1.1,0],r*.38,hcol,8,5),hx0-r*.2,hy0+r,0);
-    if(hs==='pony')hair(()=>tube([hx0-r*.95,hy0+r*.2,0],[hx0-r*1.5,hy0-r*.9,0],r*.3,r*.12,hcol,7),hx0-r,hy0,0);
-    if(hs==='twin')for(const s of[-1,1])hair(()=>tube([hx0-r*.3,hy0+r*.3,s*r*.95],[hx0-r*.4,hy0-r*.9,s*r*1.25],r*.28,r*.1,hcol,7),hx0,hy0,s*r);
+    const big=['fuzz','curly','puff'].includes(hs);
+    if(hs==='mohawk'){if(HATON)hair(()=>shell(1.04,LINE.buzz,{mask:(ph)=>Math.abs(Math.sin(ph))<.4}),0,1,0);else{const M=a2=>[hx0+Math.sin(a2)*r*.96,hy0+Math.cos(a2)*r*.96+r*.02,0],n=12,a0=-2.6,a1=.95;for(let i=0;i<=n;i++){const q=a0+(a1-a0)*i/n,A=M(q);hair(()=>sph(A,r*.24,hcol,10,7),...A);if(i<n){const B=M(a0+(a1-a0)*(i+1)/n);hair(()=>tube(A,B,r*.24,r*.24,hcol,12),...A);}}}
+      if(!HATON)for(let i=0;i<7;i++){const a=-1.15+i*.36;spike(Math.sin(a),Math.cos(a),0,.55-Math.abs(a)*.12,.17);}}
+    else if(big)hair(()=>shell(hs==='puff'?1.42:hs==='fuzz'?1.32:1.2,LINE.big,{dy:hs==='puff'?.22:.12,dx:-.05,bump:hs==='curly'?.06:.045}),0,1,0);
+    else if(hs==='buzz')hair(()=>shell(1.035,LINE.buzz),0,1,0);
+    else if(hs==='bowl')hair(()=>shell(1.12,LINE.bowl,{dy:.02}),0,1,0);
+    else if(hs==='flat')hair(()=>shell(1.12,LINE.short,{flat:.78,dy:.08}),0,1,0);
+    else if(hs==='rows')hair(()=>shell(1.04,LINE.buzz,{rows:1}),0,1,0);
+    else if(hs==='emo')hair(()=>shell(1.1,LINE.long,{lineFn:(ph,y)=>{const d=ph*nz;return d>-.25&&d<1.0?Math.min(y,-.05-.1*Math.sin(Math.max(0,d)*3)+Math.max(0,(-.05-d)*2)):y;}}),0,1,0);
+    else if(['long','dreads'].includes(hs))hair(()=>shell(1.09,LINE.long),0,1,0);
+    else hair(()=>shell(1.09,LINE.short),0,1,0);
+    if(hs==='long')hair(()=>drape(1.1,75,285,-.35,-1.75,.12),-1,-1,0);
+    if(hs==='mullet')hair(()=>drape(1.08,118,242,-.45,-1.55,.08),-1,-1,0);
+    if(hs==='emo')hair(()=>drape(1.08,95,265,-.4,-1.2,.06),-1,-1,0);
+    if(hs==='dreads')for(let i=0;i<13;i++){const ph=(80+i*15)*Math.PI/180,x=Math.cos(ph)*1.0,z=Math.sin(ph)*1.0,y=-.3+Math.cos(ph)*.1;hair(()=>tube([hx0+x*r,hy0+y*r,z*r],[hx0+x*1.05*r,hy0+(y-1.15)*r,z*1.08*r],r*.13,r*.11,i%2?hcol:hdark,7),hx0+x*r,hy0+y*r,z*r);}
+    if(!HATON){
+      if(['spiky','flame','star','anime','wild'].includes(hs)){const n=hs==='wild'?11:9;for(let i=0;i<n;i++){const a=-1.1+i*(2.2/(n-1)),side=(i%3-1)*.42,u=norm([Math.sin(a)*.85-.1,Math.cos(a)+.15,side]);spike(u[0],u[1],u[2],hs==='flame'?.8:hs==='anime'?.65:.48,hs==='star'?.2:.26);}}
+      if(hs==='quiff')blob(.45,.86,0,.6,.36,.56);
+      if(hs==='cap')blob(.46,.74,nz*-.18,.55,.27,.68);
+      if(['bun','topknot'].includes(hs)){blob(-.2,1.12,0,.4,.36,.4);blob(-.1,.95,0,.18,.08,.18,hdark);}
+      if(hs==='twin')for(const s of[-1,1])blob(-.05,.86,s*.66,.38,.38,.38);
+    }
+    if(hs==='pony'){hair(()=>tube([hx0-r*.98,hy0+r*.3,0],[hx0-r*1.42,hy0-r*.6,0],r*.3,r*.2,hcol,9),hx0-r,hy0,0);hair(()=>tube([hx0-r*1.42,hy0-r*.6,0],[hx0-r*1.4,hy0-r*1.35,0],r*.2,r*.06,hcol,9),hx0-r,hy0,0);blob(-1.0,.28,0,.1,.14,.16,hdark);}
   }
   // ---- 3D accessories (custom picture accessories stay flat and are drawn by drawP) ----
   for(const raw of ACC3){let a=raw,col=null;if(a.includes(':')&&!a.startsWith('hb:'))[a,col]=a.split(':');
@@ -3017,7 +3061,7 @@ function draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts){
     else if(a==='crown'){band(.55,.95,.74,.7,'#ffcc33');for(let i=0;i<6;i++){const q=i/6*Math.PI*2;cone([Math.cos(q)*.72,.93,Math.sin(q)*.72],[Math.cos(q)*.76,1.35,Math.sin(q)*.76],.15,.02,'#ffcc33');ball([Math.cos(q)*.77,1.37,Math.sin(q)*.77],.06,'#fff2b0');}ball([.76,.74,0],.11,'#e63946');ball([0,.74,.76],.09,'#3b82f6');ball([0,.74,-.76],.09,'#3b82f6');}
     else if(a==='tophat'){disc(.62,1.22,'#151515');ap(()=>lathe([[hy0+.66*r,.68*r,.68*r],[hy0+1.75*r,.72*r,.72*r]],'#1b1b1b',20),0,1.6,0);band(.69,.88,.73,.735,'#c8102e');}
     else if(a==='cowboy'){disc(.52,1.5,'#8b5a2b',1.35);ap(()=>lathe([[hy0+.56*r,.76*r,.76*r],[hy0+1.15*r,.66*r,.6*r],[hy0+1.32*r,.42*r,.36*r]],'#8b5a2b',18),0,1.3,0);band(.58,.75,.77,.75,'#4a2c12');}
-    else if(a==='santa'){band(.46,.78,1.0,.9,'#ffffff');cone([0,.7,0],[-.95,1.55,0],.85,.1,'#d62828',[0,1.2,0]);ball([-1.0,1.58,0],.24,'#ffffff');}
+    else if(a==='santa'){cap(1.06,.5,'#d62828',.02);band(.46,.78,1.0,.9,'#ffffff');cone([0,.7,0],[-.95,1.55,0],.85,.1,'#d62828',[0,1.2,0]);ball([-1.0,1.58,0],.24,'#ffffff');}
     else if(a==='wizard'){disc(.6,1.35,'#3a2a8c');cone([0,.62,0],[-.25,2.25,0],.8,.03,'#3a2a8c',[0,1.4,0]);for(const [y,z] of[[1.1,.5],[1.5,-.3],[1.85,.15]])ball([-.05*y+.05+ .35*(2.25-y)/1.6,y,z*(2.25-y)/1.6],.09,'#ffd93d');}
     else if(a==='party'){const cl=col||'#ff5fa2';cone([0,.82,0],[.05,1.85,0],.42,.02,cl,[0,1.3,0]);ball([.05,1.88,0],.12,'#ffd93d');for(const k of[.3,.55])ball([.42*(1-k)*.95+.02,.82+k*1.03,0],.06,'#ffd93d');}
     else if(a==='viking'){cap(1.1,.02,'#9aa4ae',.02);band(.05,.2,1.12,1.08,'#6b737b');for(const s of[-1,1]){const pts=[[0,.5,s*.98],[0,.82,s*1.36],[-.05,1.32,s*1.46],[0,1.72,s*1.28]];for(let i=0;i<3;i++)cone(pts[i],pts[i+1],.22-i*.065,.16-i*.065,'#f1e6c8');}}
