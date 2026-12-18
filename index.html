@@ -2901,20 +2901,23 @@ function gl3Draw(T,left,top,w,h,ox,oy,cp,sp,S){const G=gl3();if(!G)return false;
   c.drawImage(G.cv,0,H-ch,cw,ch,left,top,w,h);return true;}
 function draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts){
   const tg=f>0?.72:Math.PI-.72;
-  if(p.y3==null||p.pv||Math.abs(p.y3-tg)>4)p.y3=tg;else p.y3+=(tg-p.y3)*.2;
+  const SPIN=p.cele&&p.pose!=null&&(p.ctype==='spin'?.3:p.ctype==='helicopter'?.18:0);
+  if(p.y3==null||p.pv)p.y3=tg;else if(SPIN)p.y3+=SPIN;else{const wd=Math.atan2(Math.sin(tg-p.y3),Math.cos(tg-p.y3));p.y3=tg-wd*.8;}
   const yw=p.y3,cy=Math.cos(yw),sw=Math.sin(yw),P=.2,cp=Math.cos(P),sp=Math.sin(P);
   const W=(x,y,z)=>[x*cy-z*sw,y,x*sw+z*cy];                      // local -> world
+  let XFS=[],RY=0;const xp=q=>{let v=q;for(const T of XFS){const d=[v[0]-T.p[0],v[1]-T.p[1],v[2]-T.p[2]],M=T.M;v=[M[0][0]*d[0]+M[0][1]*d[1]+M[0][2]*d[2]+T.p[0],M[1][0]*d[0]+M[1][1]*d[1]+M[1][2]*d[2]+T.p[1],M[2][0]*d[0]+M[2][1]*d[1]+M[2][2]*d[2]+T.p[2]];}return[v[0],v[1]+RY,v[2]];},
+    xn=n=>{let v=n;for(const T of XFS){const M=T.M;v=[M[0][0]*v[0]+M[0][1]*v[1]+M[0][2]*v[2],M[1][0]*v[0]+M[1][1]*v[1]+M[1][2]*v[2],M[2][0]*v[0]+M[2][1]*v[1]+M[2][2]*v[2]];}return v;};
   const D=q=>q[2]*cp+q[1]*sp;                                     // depth toward camera
   const PJ=q=>{const k=560/(560-D(q));return[sx+q[0]*S*k,sy-(q[1]*cp-q[2]*sp)*S*k];};
   const parts=[],GQ=!!gl3()&&!draw3DBody.flat,Q=GQ?2:1;let cur=null,TB=draw3DBody.tb||(draw3DBody.tb=new Float32Array(1<<17)),TN=0;
-  const put=(q,m,r0,g0,b0)=>{if(TN+9>TB.length){const nb=new Float32Array(TB.length*2);nb.set(TB);TB=draw3DBody.tb=nb;}
+  const put=(q0,m0,r0,g0,b0)=>{const q=xp(q0),m=xn(m0);if(TN+9>TB.length){const nb=new Float32Array(TB.length*2);nb.set(TB);TB=draw3DBody.tb=nb;}
     TB[TN++]=q[0]*cy-q[2]*sw;TB[TN++]=q[1];TB[TN++]=q[0]*sw+q[2]*cy;TB[TN++]=m[0]*cy-m[2]*sw;TB[TN++]=m[1];TB[TN++]=m[0]*sw+m[2]*cy;TB[TN++]=r0;TB[TN++]=g0;TB[TN++]=b0;};
-  const part=(cen,bias)=>{cur={d:D(W(...cen))+(bias||0),f:[]};parts.push(cur);};
-  const face=(pts,n,col,vn)=>{const w=W(...n),nd=w[2]*cp+w[1]*sp;if(nd<(GQ?-.2:-.03))return;
+  const part=(cen,bias)=>{cur={d:D(W(...xp(cen)))+(bias||0),f:[]};parts.push(cur);};
+  const face=(pts,n,col,vn)=>{const w=W(...xn(n)),nd=w[2]*cp+w[1]*sp;if(nd<(GQ?-.2:-.03))return;
     if(GQ){const cc=rgb3(col),r0=cc[0]/255,g0=cc[1]/255,b0=cc[2]/255,N=i=>vn?vn[i]:n;
       for(let i=1;i<pts.length-1;i++){put(pts[0],N(0),r0,g0,b0);put(pts[i],N(i),r0,g0,b0);put(pts[i+1],N(i+1),r0,g0,b0);}return;}
     const dk=1;
-    const ws=pts.map(q=>W(...q));let lam=w[0]*L3[0]+w[1]*L3[1]+w[2]*L3[2];lam=Math.max(0,lam);
+    const ws=pts.map(q=>W(...xp(q)));let lam=w[0]*L3[0]+w[1]*L3[1]+w[2]*L3[2];lam=Math.max(0,lam);
     const rim=Math.max(0,1-nd)*.12,k=(.36+.66*lam+rim)*(dk||1),cc=rgb3(col);
     const fc='rgb('+Math.min(255,cc[0]*k|0)+','+Math.min(255,cc[1]*k|0)+','+Math.min(255,cc[2]*k|0)+')';
     let dd=0;ws.forEach(q=>dd+=D(q));cur.f.push([ws.map(PJ),dd/ws.length,fc]);};
@@ -2950,31 +2953,92 @@ function draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts){
     if(top[1]>1){const ps=[];for(let i=0;i<n;i++)ps.push(pt(top,i));face(ps,[0,1,0],col);}};
   const add=(a,b,k)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k];
   const nz=f>0?1:-1;   // the side that is nearest the camera
-  // ---- pose ----
-  const air=p.z>0,run=air?0:Math.sin(p.run),bend0=air?.9:.15+Math.max(0,-Math.cos(p.run))*.5;
-  const legs=[];
-  for(const s of[-1,1]){const near=s===nz;let a1,bd;
-    if(p.ka&&near){a1=1.15;bd=.15;}else if(p.ka){a1=-.25;bd=.2;}
-    else if(air){a1=near?.55:.2;bd=near?1.1:.7;}else{a1=run*(near?.55:-.55);bd=near?bend0:.15+Math.max(0,Math.cos(p.run))*.5;}
-    const H=[0,33,s*6],K=add(H,[Math.sin(a1),-Math.cos(a1),0],18),a2=a1-bd,Fo=add(K,[Math.sin(a2),-Math.cos(a2),0],16);legs.push([H,K,Fo,a2]);}
-  const ps=p.pose,k=air?-.9:Math.sin(p.run)*.7,arms=[];
-  for(const s of[-1,1]){const near=s===nz;let a=ps?(near?ps.f:ps.b):1.45+(near?k:-k),L=ps?(ps.l||.9)/.9:1;
-    const Sh=[0,67,s*14],dir=ps?norm([Math.cos(a)*.35,-Math.sin(a),s*(.2+Math.abs(Math.cos(a))*.9)]):norm([Math.cos(a),-Math.sin(a),s*.18]),E=add(Sh,dir,12*L),d2=ps?dir:norm([Math.cos(a-.35),-Math.sin(a-.35),s*.1]),Hd=add(E,d2,12*L);arms.push([Sh,E,Hd,dir,ps&&ps.fist]);}
-  // head
-  const hr=FB?p.hr/S:p.hr*.48/S,hc=[0,FB?p.hz:76+hr,0];
+  // ---- rig: hips bob, the upper body leans/rolls/twists, the head turns and nods, legs and arms use simple IK ----
+  const T0=performance.now()/1000,air=p.z>0,spd=air?0:Math.min(1,Math.abs(p.vx||0)/Math.max(1,p.base||4)),ph=p.run||0,ku=p.ka?1-p.ka/9:-1;
+  const hr=FB?p.hr/S:p.hr*.48/S,hc=[0,FB?p.hz:76+hr,0],hcY=hc[1];
+  let lean=0,roll=0,twist=0,hYaw=0,hPitch=0,hRoll=0,crouch=Math.max(0,p.sq||0);RY=0;
+  const armD={},armT={},footT={},fist={},pole={};
+  const A=(u,f2)=>[norm(u),norm(f2||u)];      // arm from two directions: upper arm and forearm (z = outward from the body)
+  const toCam=[Math.sin(yw),0,Math.cos(yw)];  // the camera direction in the body's own space
+  // default: breathing, running cycle with bob, lean and a little twist
+  RY=Math.sin(T0*2.2)*.35*(1-spd)+spd*(1.5*Math.abs(Math.sin(ph))-1.1);lean=.16*spd;twist=Math.sin(ph)*.16*spd;
+  for(const s of[-1,1]){const phs=ph+(s===nz?0:Math.PI);
+    footT[s]=[Math.cos(phs)*11*spd+(s===nz?2:-2)*(1-spd),-1+Math.max(0,Math.sin(phs))*8*spd,s*(6+(1-spd)*.8)];
+    const sw=Math.cos(phs+Math.PI)*.85*spd,b=.3+1.25*spd;armD[s]=A([Math.sin(sw),-Math.cos(sw),.16],[Math.sin(sw+b),-Math.cos(sw+b),.06]);}
+  if(air){lean=.08;for(const s of[-1,1]){const near=s===nz;footT[s]=near?[6,13,s*6.5]:[-5,8,s*6.5];armD[s]=A([.15,.45,.9],[.3,.9,.3]);}}
+  if(ku>=0){const sw=ku<.32?Math.sin(ku/.32*Math.PI/2):1-Math.pow((ku-.32)/.68,1.4),k=ku<.32?-1+2*Math.sin(ku/.32*Math.PI/2):1;
+    const kx=ku<.32?-14+(k+1)/2*46:32*sw+2*(1-sw),ky=ku<.32?-1+Math.max(0,k)*14+Math.max(0,-k)*7:-1+14*sw;footT[nz]=[kx,ky,nz*5];if(!air)footT[-nz]=[-3,-1,-nz*7];
+    lean=-.22*sw;twist=-nz*.28*sw;armD[-nz]=A([.1,-.15,1],[.35,-.1,1]);armD[nz]=A([-.55,-.65,.35],[-.3,-.85,.2]);}
+  if(p.pose){const ps=p.pose,L=(ps.l||.9)/.9;for(const s of[-1,1]){const a=s===nz?ps.f:ps.b,d=norm([Math.cos(a)*.35,-Math.sin(a),.2+Math.abs(Math.cos(a))*.9]);armD[s]=[d,d];fist[s]=ps.fist;armD[s].L=L;}}
+  if(p.sad&&!p.cele){hPitch=-.5;lean=.14;for(const s of[-1,1])armD[s]=A([0,-1,.08],[.15,-1,.04]);}
+  if(p.stun>0){hRoll=Math.sin(T0*9)*.28;roll=Math.sin(T0*6)*.1;}
+  // the head follows the ball a little (and looks up at high balls)
+  if(!p.cele&&!p.sad&&typeof ball!=='undefined'&&ball){const bx=ball.x-p.x,bz=ball.z-(p.z+p.hz);let dy=(bx>=0?0:Math.PI)-yw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));hYaw=clamp(dy,-.7,.7)*.45;hPitch=clamp(Math.atan2(bz,Math.abs(bx)+60),-.35,.6)*.7;}
+  // ---- celebrations in 3D ----
+  let spinY=0;
+  if(p.cele&&p.ctype){const ct=p.ct||0,c2=p.ctype,ON=p.pose!=null;const sh=s=>[0,67,s*14],ss=x=>Math.sin(ct*x);
+    const out=(s,up)=>A([0,up||.05,1]);  // straight out to the side
+    switch(c2){
+      case 'airplane':case 'tpose':case 'surf':case 'cartwheel':for(const s of[-1,1])armD[s]=out(s,c2==='airplane'?-.05+s*nz*.12:c2==='cartwheel'?.5:.05);lean=c2==='airplane'?.22:c2==='surf'?.1:0;if(c2==='surf'){crouch=Math.max(crouch,.45);footT[nz]=[8,-1,nz*7];footT[-nz]=[-8,-1,-nz*7];}break;
+      case 'spin':for(const s of[-1,1])armD[s]=out(s,.15);if(ON)spinY=.3;break;
+      case 'helicopter':armT[nz]=[Math.cos(ct*.5)*9,96,nz*6+Math.sin(ct*.5)*9];armD[-nz]=A([0,-.6,.8]);spinY=ON?.18:0;break;
+      case 'slide':case 'kneel':if(p.sq>.3||c2==='kneel'&&ON){crouch=1.2;footT[nz]=[c2==='kneel'?12:-11,-1,nz*7];footT[-nz]=[-11,-1,-nz*7];}if(c2==='slide'){lean=-.32;for(const s of[-1,1])armD[s]=A([.15,.75,.75],[.25,.95,.3]);}else{lean=-.1;armT[nz]=[3,95+ss(.25)*4,nz*9];fist[nz]=1;armD[-nz]=A([.4,-.6,.5],[.9,.1,.2]);}break;
+      case 'heart':for(const s of[-1,1]){armT[s]=[17,71+ss(.12)*1.5,s*2.6];pole[s]=[0,-1,.5];}hPitch=-.12;break;
+      case 'shush':armT[nz]=[hr*1.05+3,hcY-hr*.42,nz*1.5];pole[nz]=[0,-1,.6];armT[-nz]=[-2,44,-nz*16];pole[-nz]=[-.2,0,1];hPitch=-.1;break;
+      case 'salute':armT[nz]=[hr*.95,hcY+hr*.38,nz*hr*.45];pole[nz]=[.3,0,1];armD[-nz]=A([0,-1,.12]);break;
+      case 'flex':for(const s of[-1,1]){armT[s]=[3,80,s*14];pole[s]=[-.1,-.5,1];fist[s]=1;}twist=ss(.15)*.25;lean=-.05;break;
+      case 'dab':armT[nz]=[9,88,nz*27];pole[nz]=[0,-1,.3];armT[-nz]=[hr*1.1,hcY+1,nz*3];pole[-nz]=[.2,-.3,-1];hYaw=-nz*.0;hPitch=-.35;hRoll=nz*.25;break;
+      case 'raiseroof':{const k=(1+ss(.35))/2;for(const s of[-1,1])armD[s]=A([.08,.75+k*.2,.55-k*.25],[.08,1,.12-k*.12]);break;}
+      case 'sky':for(const s of[-1,1])armD[s]=A([.08,1,.12]);hPitch=.4;break;
+      case 'rocket':if(p.sq>.3){crouch=.9;for(const s of[-1,1])armD[s]=A([.4,-.8,.3]);}else for(const s of[-1,1]){armD[s]=A([.05,1,.1]);fist[s]=1;}break;
+      case 'wave':armD[nz]=A([.05,.75,.6],[.05,.9,ss(.4)*.8]);armD[-nz]=A([0,-1,.1],[.2,-1,.05]);break;
+      case 'boxer':{const pn=((ct/8)|0)%2?nz:-nz;for(const s of[-1,1]){armT[s]=s===pn?[24,70,s*5]:[9,72,s*8];pole[s]=[-.2,-.7,1];fist[s]=1;}twist=-pn*.3;lean=.1;break;}
+      case 'chest':armT[nz]=[9.5,62+Math.max(0,ss(.5))*3,nz*4];pole[nz]=[0,-.6,1];fist[nz]=1;armT[-nz]=[4,92,-nz*10];fist[-nz]=1;break;
+      case 'chicken':for(const s of[-1,1]){armT[s]=[3,60,s*9];pole[s]=[-.3,.2+ss(.7)*.9,1];}hPitch=ss(.7)*.2;lean=.15+ss(.35)*.08;break;
+      case 'bunny':for(const s of[-1,1]){armT[s]=[0,hcY+hr*1.2,s*hr*.55];pole[s]=[0,0,1];}break;
+      case 'bow':crouch=0;if(ON){lean=Math.abs(p.tilt||0)*1.25;armT[nz]=[10,50,nz*2];pole[nz]=[0,-1,1];armD[-nz]=A([-.6,-.3,.75]);hPitch=-.2;}break;
+      case 'calm':for(const s of[-1,1]){armT[s]=[13,46-Math.abs(ss(.1))*6,s*15];pole[s]=[-.3,0,1];}hPitch=-.05;break;
+      case 'moonwalk':{const q=ct*.22;footT[nz]=[-Math.cos(q)*8,-1+Math.max(0,Math.sin(q))*2,nz*6];footT[-nz]=[Math.cos(q)*8,-1+Math.max(0,-Math.sin(q))*2,-nz*6];lean=.08;break;}
+      case 'pointfans':armT[nz]=add(sh(nz),toCam.map((v,i)=>i===1?.25:v*1),23);pole[nz]=[0,-1,0];armD[-nz]=A([0,-1,.15]);hYaw=Math.atan2(Math.sin(Math.PI/2-yw),Math.cos(Math.PI/2-yw))*.6;break;
+      case 'lightning':armD[nz]=A([.1,.75,.65]);armD[-nz]=A([.1,-.75,.65]);roll=-nz*.1;break;
+      case 'starjump':if(air){for(const s of[-1,1]){armD[s]=A([0,.75,.65]);footT[s]=[0,6,s*15];}}break;
+      case 'ear':if(ct<115){armT[nz]=[-1,hcY,nz*(hr+3)];pole[nz]=[0,-.5,1];hRoll=-nz*.2;}else{armT[nz]=[4,94,nz*9];fist[nz]=1;}break;
+      case 'scissor':for(const s of[-1,1])armD[s]=A([.4*s*nz,.2,.9]);break;
+      case 'dance':{const k=Math.floor(ct/12)%4,PZ=[[[12,70,8],[12,70,8]],[[2,86,16],[14,58,6]],[[14,58,6],[2,86,16]],[[16,66,4],[-4,66,16]]][k];for(const s of[-1,1]){const v=PZ[s===nz?0:1];armT[s]=[v[0],v[1],s*v[2]];pole[s]=[-.2,-.6,1];}twist=[.25,-.25,0,.15][k];hYaw=[.3,-.3,0,0][k];break;}
+      case 'jumpturn':case 'backflip':if(air){for(const s of[-1,1])footT[s]=[s===nz?7:3,15,s*6.5];}break;
+    }
+  }
+  crouch=Math.min(1.25,crouch);RY-=crouch*14;
+  // transforms: upper body about the hips, head about the neck
+  const RZ=a=>[[Math.cos(a),-Math.sin(a),0],[Math.sin(a),Math.cos(a),0],[0,0,1]],RX=a=>[[1,0,0],[0,Math.cos(a),-Math.sin(a)],[0,Math.sin(a),Math.cos(a)]],RYm=a=>[[Math.cos(a),0,-Math.sin(a)],[0,1,0],[Math.sin(a),0,Math.cos(a)]];
+  const MM=(a,b)=>a.map(r=>[0,1,2].map(j=>r[0]*b[0][j]+r[1]*b[1][j]+r[2]*b[2][j]));
+  const UP={M:MM(MM(RZ(-lean),RX(roll)),RYm(twist)),p:[0,33,0]},HD={M:MM(MM(RYm(hYaw),RZ(hPitch)),RX(hRoll)),p:[0,hcY-hr*.85,0]};
+  // ---- legs (IK: knees bend forward, feet reach their targets) ----
+  const ik=(S0,T,L1,L2,P0)=>{let d=[T[0]-S0[0],T[1]-S0[1],T[2]-S0[2]];let dl=Math.hypot(...d)||1;const mx=L1+L2-.05;if(dl>mx){d=d.map(v=>v*mx/dl);dl=mx;}
+    const dir=d.map(v=>v/dl),a=(L1*L1-L2*L2+dl*dl)/(2*dl),h=Math.sqrt(Math.max(0,L1*L1-a*a)),pd=P0[0]*dir[0]+P0[1]*dir[1]+P0[2]*dir[2];let pp=norm([P0[0]-pd*dir[0],P0[1]-pd*dir[1],P0[2]-pd*dir[2]]);
+    return[[S0[0]+dir[0]*a+pp[0]*h,S0[1]+dir[1]*a+pp[1]*h,S0[2]+dir[2]*a+pp[2]*h],[S0[0]+d[0],S0[1]+d[1],S0[2]+d[2]]];};
+  const legs=[];for(const s of[-1,1]){const H=[0,33,s*6],tg=footT[s].slice();tg[1]-=RY;const [K,Fo]=ik(H,tg,18,16,[1,0,0]);legs.push([H,K,Fo,Math.atan2(Fo[0]-K[0],K[1]-Fo[1])]);}
+  // ---- arms (from directions, or IK to a hand target) ----
+  const arms=[];for(const s of[-1,1]){const Sh=[0,67,s*14];let E,Hd,dir;
+    if(armT[s]){const P0=pole[s]?[pole[s][0],pole[s][1],pole[s][2]*s]:[-.3,-.6,s];const [e,h]=ik(Sh,armT[s],12,12,P0);E=e;Hd=h;dir=norm([E[0]-Sh[0],E[1]-Sh[1],E[2]-Sh[2]]);}
+    else{const [u,f2]=armD[s],L=armD[s].L||1,u2=[u[0],u[1],u[2]*s],f3=[f2[0],f2[1],f2[2]*s];dir=u2;E=add(Sh,u2,12*L);Hd=add(E,f3,12*L);}
+    arms.push([Sh,E,Hd,dir,fist[s]]);}
   // ---- build ----
   const boot=bootC(t.boot||t.kit)||'#222',bt2=typeof t.boot==='string'&&t.boot.includes('|')?t.boot.split('|')[1]:null;
+  XFS=[];
   for(const[H,K,Fo,a2]of legs){tube(H,K,4.6,4,t.skin,8);sph(K,4.1,t.skin,7,4);tube(K,add(Fo,[0,1,0],2),3.9,3.6,kit,8);
     tube(add(Fo,[-Math.sin(a2),Math.cos(a2),0],-1),add(Fo,[0,4,0],0),3.8,3.7,'#f4f4f4',8);
     ell(Fo[0]+2.6,Fo[1]-.5,Fo[2],7.2,3.6,4,boot,9,5);if(bt2)ell(Fo[0]+2.6,Fo[1]+1.2,Fo[2],5.5,2.2,4.2,bt2,8,3,n=>n[1]>.3);}
   lathe([[28,8.5,13],[33,9,14],[38,9,14],[42,8,12.8]],shorts,14);
+  XFS=[UP];
   lathe([[40,7.6,12.2],[48,8.2,12.8],[58,8.8,13.4],[66,8.4,13.6],[70,7,12.5],[73,4.5,8],[74,2,3]],kit,14,(i,n)=>{const a=(i+.5)/n;return(a<.04||a>.96)?'#ffffff':null;});
   tube([0,71,0],[0,hc[1]-hr*.7,0],3.6,3.4,t.skin,8);
   for(const[Sh,E,Hd,dir,fist]of arms){sph(Sh,5.6,kit,8,5);tube(Sh,add(Sh,dir,6.5),5.4,5,kit,8);tube(Sh,E,3.3,3.1,t.skin,8);sph(E,3.1,t.skin,6,4);tube(E,Hd,3.1,2.8,t.skin,8);sph(Hd,fist?4.6:4,t.skin,7,5);}
   // head + face
+  XFS=[HD,UP];
   const r=hr,hx0=hc[0],hy0=hc[1];
   ell(hx0,hy0,0,r,r*1.02,r*.96,t.skin,14,9);const hd=parts[parts.length-1];
-  const facing=(x,y,z)=>{const w=W(...norm([x-hx0,y-hy0,z]));return w[2]*cp+w[1]*sp;};
+  const facing=(x,y,z)=>{const w=W(...xn(norm([x-hx0,y-hy0,z])));return w[2]*cp+w[1]*sp;};
   const feat=(fn,x,y,z)=>{if(facing(x,y,z)<-.08)return;fn();parts[parts.length-1].d=hd.d+30;};
   for(const s of[-1,1]){const a=.36*s,ex=hx0+Math.cos(a)*r*.9,ez=Math.sin(a)*r*.9;
     feat(()=>ell(ex,hy0+r*.1,ez,r*.13,r*.2,r*.15,'#ffffff',8,5),ex,hy0+r*.12,ez);
@@ -3089,7 +3153,7 @@ function draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts){
     else if(a==='chain'){const y=-1.22;for(let i=0;i<16;i++){const q=k=>{const t2=k/16*Math.PI*2,cx=Math.cos(t2);return[cx*.62,y-Math.max(0,cx)*.32,Math.sin(t2)*.72];};const A=q(i),B=q(i+1);ap(()=>tube(U(...A),U(...B),r*.07,r*.07,'#ffcc33',6),...A);}ball([.66,y-.45,0],.15,'#ffcc33');}
   }
   // ---- paint: parts back to front, faces back to front inside each part ----
-  const H=PJ(W(hx0,hy0,0)),kk=560/(560-D(W(hx0,hy0,0)));
+  const Hw=W(...xp([hx0,hy0,0])),H=PJ(Hw),kk=560/(560-D(Hw));XFS=[];
   if(GQ){const top=sy-(hy0+r*2+18)*S*1.12,bot=sy+16*S,left=sx-60*S,w=120*S;if(gl3Draw(TB.subarray(0,TN),left,top,w,bot-top,sx-left,sy-top,cp,sp,S))return[H[0],H[1],r*S*kk];
     draw3DBody.flat=1;return draw3DBody(p,t,sx,sy,f,FB,S,kit,shorts);}
   parts.sort((a,b)=>a.d-b.d);
@@ -3101,8 +3165,8 @@ function drawP(p){
   let t=p.t;const f=p.face,[sx,sy]=pr(p.x,p.y,p.z),ol='#3b2a1c';let hx=sx,hr=p.hr,hy=sy-p.hz,R3=0;
   c.save();if(p.spin){c.translate(sx,sy-p.hz*.6);c.rotate(p.spin*f);c.translate(-sx,-(sy-p.hz*.6));}
   if(p.sad){c.translate(0,3);}
-  if(p.tilt){c.translate(sx,sy);c.rotate(p.tilt);c.translate(-sx,-sy);}
-  if(p.sq){c.translate(sx,sy);c.scale(1+p.sq*.12,1-p.sq*.12);c.translate(-sx,-sy);}
+  if(p.tilt&&!(p.t.body===4&&p.cele&&(p.ctype==='bow'||p.ctype==='slide'))){c.translate(sx,sy);c.rotate(p.tilt);c.translate(-sx,-sy);}
+  if(p.sq&&p.t.body!==4){c.translate(sx,sy);c.scale(1+p.sq*.12,1-p.sq*.12);c.translate(-sx,-sy);}
   if(p.stun>36){c.translate(sx,sy);c.scale(1.14,.84);c.translate(-sx,-sy);}
   // feet
   const sw=p.z>0?3:Math.sin(p.run)*5;
