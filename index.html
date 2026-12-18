@@ -1692,7 +1692,7 @@ addEventListener('keydown',e=>{
   if((e.code==='KeyP'||e.code==='Escape')&&!e.repeat){if(NET){netQuitAsk();return;}if(state==='play'||state==='train')pause();else if(state==='paused')resume();}
 });
 addEventListener('keyup',e=>{KEY[e.code]=0;});
-addEventListener('blur',()=>{for(const k in KEY)KEY[k]=0;if(state==='play'||state==='train')pause();});
+addEventListener('blur',()=>{for(const k in KEY)KEY[k]=0;if(!NET&&(state==='play'||state==='train'))pause();});
 function akOn(){const m=SET.akick||'touch';if(m==='on')return true;if(m==='off'||SET.touch==='off')return false;return TOUCHED||SET.touch==='on'||matchMedia('(pointer:coarse)').matches;}
 function akHit(p){if(!p||p.kc>0||p.stun>0)return false;const b=ball,dir=p.i===0?1:-1;if(p.face!==dir)return false;const dx=b.x-p.x,dist=Math.hypot(dx,b.y-p.y),hz=p.z+p.hz;
   return dist<p.hr+b.r+20&&b.z<hz+p.hr+b.r+10&&dx*p.face>-6;}
@@ -2314,7 +2314,7 @@ function walkFx(){
 }
 function roundStart(){hist.length=0;REC.length=0;kickoff();cam=L/2-W/2;state='ready';timer=38;msg='';msgT=0;}
 function startMatch(){{const q=!wc&&!crOn&&!DAILY&&!CLUBF&&!TRAIN;PWR=NET?(NET.mode==='pw'||NET.mode==='chaos'):q&&(QM===1||QM===2);CHAOS=NET?NET.mode==='chaos':q&&QM===2;HOT=NET?NET.mode==='hot':q&&QM===3;BB=NET?NET.mode==='bb':q&&QM===4;}FUSE=HOTF;CEV=[];METEORS=[];chaosT=120;PBOX=[];LASTPEN=null;PK=null;if(NET&&NET.role==='host'){NET.mid=(NET.mid||0)+1;NET.over=0;}if(!crOn&&pick[0]>3)pick[0]=0;if((!crOn||wc)&&!CLUBF&&!(NET&&NET.mode==='park')){PARK=false;CROWD=1;}abT=0;wasteT=0;wasteAdd=0;addPop=0;addSay=0;lastMin=0;justHalf=false;golden=false;TK={txt:'',t:999,min:0};resetStats();if(cpu)pick[1]=forceP1!=null?forceP1:Math.floor(Math.random()*ARCH.length);forceP1=null;initAudio();score=[0,0];time=len;half=false;el=0;added=0;inStop=false;board=0;buildStadium();show(null);if(walkOn)walkStart();else roundStart();}
-function pause(){sfx.pause();state='paused';document.getElementById('quit').textContent=TRAIN?'End training':'Abandon match';document.getElementById('wcSaveQuit').hidden=!(wc||crOn);document.getElementById('wcSaveQuit').textContent=crOn?'Save & quit career':'Save & quit cup';show('sPause');}
+function pause(){if(NET)return;sfx.pause();state='paused';document.getElementById('quit').textContent=TRAIN?'End training':'Abandon match';document.getElementById('wcSaveQuit').hidden=!(wc||crOn);document.getElementById('wcSaveQuit').textContent=crOn?'Save & quit career':'Save & quit cup';show('sPause');}
 let abT=0,abMin=0;
 function abandon(){
   if(TRAIN){TRAIN=null;state='menu';PARK=false;CROWD=1;buildStadium();show('sMain');return;}
