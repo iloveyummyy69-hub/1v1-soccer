@@ -1341,6 +1341,7 @@ kbd{display:inline-block;min-width:28px;padding:1px 7px;border-radius:6px;backgr
 /* game modes: cards with a live demo */
 #ov #sGM .gms{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-rows:auto!important;flex:1 1 auto!important;gap:calc(1.1*var(--u))!important;overflow-y:auto;min-height:0;align-content:start;padding:calc(.4*var(--u)) calc(.3*var(--u)) calc(.6*var(--u))}
 #ov #qmode[hidden],#ov #qmRow[hidden]{display:none!important}
+#ov #sMain .logo2,#ov #sMain .logo2 svg{animation:none!important;translate:none!important}
 #ov .qmname{font:italic 900 calc(2.2*var(--u)) Play,Arial,sans-serif!important;color:var(--gold,#ffd23f);text-transform:uppercase}
 #ov #sGM .gms .gm{height:auto!important;min-height:0!important;max-height:none!important;aspect-ratio:auto!important;position:relative;display:flex!important;flex-direction:column;align-items:stretch!important;justify-content:flex-start!important;text-align:left!important;gap:calc(.3*var(--u))!important;padding:calc(.6*var(--u))!important;overflow:hidden;
   border:1px solid rgba(98,208,255,.22)!important;background:linear-gradient(170deg,rgba(25,48,92,.75),rgba(8,16,36,.85))!important;border-radius:calc(1.2*var(--u))!important}
@@ -1410,8 +1411,6 @@ kbd{display:inline-block;min-width:28px;padding:1px 7px;border-radius:6px;backgr
 #ov .seg button[aria-pressed=true]{animation:segPop .4s cubic-bezier(.2,1.6,.4,1)}
 @keyframes segPop{0%{scale:.8}60%{scale:1.08}100%{scale:1}}
 /* main menu: logo drops in and floats, buttons wiggle their icon */
-#ov #sMain:not([hidden]) .logo2 svg{animation:logoIn .6s ease-out both}
-@keyframes logoIn{0%{opacity:0;scale:1.15}100%{opacity:1;scale:1}}
 @keyframes logoFloat{0%,100%{translate:0 0;rotate:0deg}50%{translate:0 calc(-.8*var(--u));rotate:-1deg}}
 #ov #sMain .mbtn:hover svg{animation:wig .55s ease}
 @keyframes wig{0%,100%{rotate:0deg;scale:1}25%{rotate:-14deg;scale:1.2}50%{rotate:10deg}75%{rotate:-6deg}}
@@ -1419,8 +1418,8 @@ kbd{display:inline-block;min-width:28px;padding:1px 7px;border-radius:6px;backgr
 #ov.hero::before{content:'';position:absolute;inset:-30%;pointer-events:none;background:conic-gradient(from 0deg at 50% 0%,transparent 0deg,rgba(98,208,255,.12) 8deg,transparent 18deg,transparent 40deg,rgba(255,210,63,.10) 48deg,transparent 58deg,transparent 300deg,rgba(255,90,216,.09) 310deg,transparent 320deg);animation:beams 14s ease-in-out infinite alternate;will-change:rotate}
 @keyframes beams{from{rotate:-12deg}to{rotate:12deg}}
 #ov.hero{overflow:hidden}#ov.hero::after{content:'';position:absolute;left:0;right:0;top:0;height:calc(100% + 260px);pointer-events:none;will-change:translate;background-image:radial-gradient(circle,rgba(255,255,255,.8) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(255,210,63,.8) 0 1.5px,transparent 2.5px),radial-gradient(circle,rgba(98,208,255,.8) 0 1px,transparent 2px);
-  background-size:230px 260px,310px 130px,180px 86.667px;background-position:0 0,60px 40px,120px 20px;animation:rise 16s linear infinite;opacity:.35}
-@keyframes rise{to{translate:0 -260px}}
+  background-size:230px 260px,310px 130px,180px 86.667px;background-position:0 0,60px 40px,120px 20px;animation:sparkRise 16s linear infinite;opacity:.35}
+@keyframes sparkRise{to{translate:0 -260px}}
 /* game mode + shop cards tilt in 3D toward the mouse, with a glare that follows it */
 #ov #sGM .gms .gm,#ov .dsc{transform-style:preserve-3d;transition:transform .18s ease-out,box-shadow .25s,border-color .25s}
 #ov #sGM .gms .gm:hover,#ov #sGM .gms .gm:focus-visible{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.04)!important}
